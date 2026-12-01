@@ -9,7 +9,7 @@
 
 use crate::app::App;
 use crate::i18n::{tr, trf};
-use crate::tracecut_send::Destination;
+use crate::tracecut_send::{Destination, SerialSettings};
 use serde::{Deserialize, Serialize};
 use tracedraw_core::geometry::{Affine, BezPath, PathEl, Point, Rect, Shape as _};
 use tracedraw_core::{Color, Command, Fill, LayerId, Shape, ShapeId, ShapeKind, Stroke};
@@ -40,6 +40,8 @@ pub struct PlotterSettings {
     pub destination: Destination,
     /// The port path: `/dev/ttyUSB0`, `COM3`.
     pub port: String,
+    /// The port's speed, parity, data and stop bits and flow control.
+    pub serial: SerialSettings,
     /// The cutter on the network: `host` or `host:port`.
     pub host: String,
     /// The side of the test cut's square (mm).
@@ -54,6 +56,7 @@ impl Default for PlotterSettings {
             inner_first: true,
             destination: Destination::File,
             port: crate::tracecut_send::default_port(),
+            serial: SerialSettings::default(),
             host: String::new(),
             test_size: 20.0,
         }
@@ -459,7 +462,7 @@ impl App {
                     return;
                 }
                 self.status = trf("tracecut.sending", &[("to", &target)]);
-                crate::tracecut_send::start(dest, target, bytes, ctx);
+                crate::tracecut_send::start(dest, target, bytes, Some(s.serial), ctx);
             }
         }
     }
@@ -551,7 +554,7 @@ impl App {
                 if s.wait_ok {
                     crate::tracecut_send::start_gcode(dest, target, gcode, ctx);
                 } else {
-                    crate::tracecut_send::start(dest, target, gcode.into_bytes(), ctx);
+                    crate::tracecut_send::start(dest, target, gcode.into_bytes(), None, ctx);
                 }
             }
         }

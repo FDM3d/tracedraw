@@ -6,7 +6,9 @@ use crate::ui::btn_icons::IconUi;
 use crate::app::Units;
 use crate::i18n::tr;
 use crate::tracecut::{ToolId, TraceCutState};
-use crate::tracecut_send::{Destination, CAN_SEND};
+use crate::tracecut_send::{
+    Destination, FlowControl, Parity, SerialSettings, BAUD_RATES, CAN_SEND,
+};
 use crate::ui::tips::RichTip;
 use crate::ui::tracecut::{length, row};
 use egui::Ui;
@@ -909,6 +911,7 @@ fn plotter(ui: &mut Ui, units: Units, st: &mut TraceCutState) -> Option<Action> 
                     ui.add_sized([200.0, 22.0], egui::TextEdit::singleline(&mut s.port))
                         .rich_tip(crate::ui::tips::keyed("tracecut.port"));
                 });
+                serial_rows(ui, &mut s.serial);
             }
             Destination::Network => {
                 row(ui, &tr("tracecut.host"), |ui| {
@@ -939,6 +942,51 @@ fn plotter(ui: &mut Ui, units: Units, st: &mut TraceCutState) -> Option<Action> 
         }
     });
     action
+}
+
+/// A port's line settings: whether TraceDraw sets them, then the speed,
+/// data bits, parity, stop bits and flow control.
+fn serial_rows(ui: &mut Ui, s: &mut SerialSettings) {
+    row(ui, "", |ui| check(ui, &mut s.configure, "tracecut.serial_configure"));
+    if !s.configure {
+        return;
+    }
+    let bauds: Vec<(u32, String)> = BAUD_RATES.iter().map(|b| (*b, b.to_string())).collect();
+    row(ui, &tr("tracecut.baud"), |ui| {
+        crate::ui::keynav::ComboBox::from_id_salt(("tracecut", "baud"))
+            .selected_text(s.baud.to_string())
+            .width(200.0)
+            .show_ui(ui, |ui| {
+                for (b, name) in &bauds {
+                    ui.selectable_value(&mut s.baud, *b, name.as_str());
+                }
+            })
+            .response
+            .rich_tip(crate::ui::tips::keyed("tracecut.baud"));
+    });
+    row(ui, &tr("tracecut.data_bits"), |ui| {
+        for bits in [7u8, 8] {
+            ui.radio_value(&mut s.data_bits, bits, bits.to_string())
+                .rich_tip(crate::ui::tips::keyed("tracecut.data_bits"));
+        }
+    });
+    row(ui, &tr("tracecut.parity"), |ui| {
+        for p in Parity::ALL {
+            ui.radio_value(&mut s.parity, p, tr(p.key()))
+                .rich_tip(crate::ui::tips::keyed("tracecut.parity"));
+        }
+    });
+    row(ui, &tr("tracecut.stop_bits"), |ui| {
+        for bits in [1u8, 2] {
+            ui.radio_value(&mut s.stop_bits, bits, bits.to_string())
+                .rich_tip(crate::ui::tips::keyed("tracecut.stop_bits"));
+        }
+    });
+    let flows: Vec<(FlowControl, &str)> =
+        FlowControl::offered().iter().map(|f| (*f, f.key())).collect();
+    row(ui, &tr("tracecut.flow"), |ui| {
+        choice(ui, "flow", &mut s.flow, &flows, "tracecut.flow")
+    });
 }
 
 /// The i18n key of a built-in machine's name.

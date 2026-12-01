@@ -136,9 +136,18 @@ job's box (bottom left at first) into the job.
   created, the device must exist) or **Network** (`host` or
   `host:port`, port 9100 at first, raw TCP, 5 s to connect). Sending
   runs on a thread of its own and the status line says how it went.
-  TraceDraw does not set the port's speed: set it to the cutter's once
-  with the system's tools (or the cutter's driver). In the browser and
-  on Android only File is offered.
+  In the browser and on Android only File is offered.
+- **Set the port's speed and flow control** (Port, off at first): before
+  each job TraceDraw sets the port to a **speed** (1200 to 115200 baud,
+  9600 at first), **data bits** (7 or 8), **parity** (None, Even, Odd),
+  **stop bits** (1 or 2) and **flow control**: None, Software
+  (XON/XOFF), Hardware (RTS/CTS, the first choice) or, on Windows only,
+  Hardware (DTR/DSR). The rest of the line is raw: no echo, no line
+  editing, no bytes changed. On Linux and macOS this is the port's
+  termios, on Windows its DCB. A device that is not a serial port
+  refuses it and nothing is sent. Off, the port is used as the system
+  or the cutter's driver left it. Saved settings from before have it
+  off.
 - **Test cut**: cuts, at once and with these settings, a square of the
   **test square** side (20 mm at first, 5 to 200) with a triangle inside
   (its base a quarter of the side in from the square's, its apex a
