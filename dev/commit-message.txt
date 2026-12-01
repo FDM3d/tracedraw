@@ -1,0 +1,21 @@
+TraceCut: set a plotter port's speed, parity and flow control
+
+Plotter Output sent to a port as the system left it, so a cutter that
+needs hardware flow control or a speed other than the port's had to be
+set up outside TraceDraw. Port now has "Set the port's speed and flow
+control" (off at first, so saved settings behave as before): before
+each job the port is set to a speed (1200 to 115200 baud), 7 or 8 data
+bits, no, even or odd parity, 1 or 2 stop bits and flow control (none,
+XON/XOFF, RTS/CTS, or DTR/DSR on Windows), the rest raw. termios on
+Linux and macOS, the DCB on Windows (the Win32_Devices_Communication
+feature of windows-sys). A device that is not a serial port refuses it
+before anything is sent.
+
+Tests set a pseudo-terminal and read its settings back, send a job
+through it unchanged, check a plain file refuses the settings, the
+Windows flag bits for each flow control, old settings loading with it
+off and out-of-range values being replaced. New strings in every
+language (machine translated, marked # mt; Ukrainian keeps English,
+marked # review and queued in docs/i18n/uk-review.tsv).
+
+Signed-off-by: FDM3d <363323995+FDM3d@users.noreply.github.com>
