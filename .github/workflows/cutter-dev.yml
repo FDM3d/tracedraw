@@ -148,12 +148,14 @@ jobs:
             for f in build test; do
               if [ -f "$logs/$os/$f.txt" ]; then
                 tail -n 250 "$logs/$os/$f.txt" > "$logs/$os/$f-tail.txt"
-                grep -E "FAILED|panicked|failed|^test result" "$logs/$os/$f.txt" | head -n 80 > "$logs/$os/$f-results.txt"
+                grep -E "FAILED|panicked|failed|^test result" "$logs/$os/$f.txt" | head -n 80 > "$logs/$os/$f-results.txt" || true
               fi
             done
             rm -f "$logs/$os/build.txt" "$logs/$os/test.txt"
           done
           cp "$RUNNER_TEMP/summary.txt" "$logs/summary.txt"
+          cat "$RUNNER_TEMP/summary.txt"
+          for os in linux windows macos; do echo "== $os problems"; head -n 60 "$logs/$os/build-problems.txt" 2>/dev/null || true; done
           git config user.name "FDM3d"
           git config user.email "363323995+FDM3d@users.noreply.github.com"
           git checkout -q --orphan ci-logs
