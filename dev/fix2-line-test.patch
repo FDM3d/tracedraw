@@ -1,0 +1,127 @@
+diff --git a/apps/tracedraw/src/tracecut_send.rs b/apps/tracedraw/src/tracecut_send.rs
+index f52f73c..ff2e3bc 100644
+--- a/apps/tracedraw/src/tracecut_send.rs
++++ b/apps/tracedraw/src/tracecut_send.rs
+@@ -197,6 +197,26 @@ pub fn configure_port(f: &std::fs::File, s: &SerialSettings) -> std::io::Result<
+     }
+     // SAFETY: `t` is a termios read from the port.
+     unsafe { libc::cfmakeraw(&mut t) };
++    set_line(&mut t, &s);
++    // SAFETY: `t` is a valid termios and `speed` one of the system's
++    // speed constants.
++    if unsafe { libc::cfsetispeed(&mut t, speed) } != 0
++        || unsafe { libc::cfsetospeed(&mut t, speed) } != 0
++    {
++        return Err(std::io::Error::last_os_error());
++    }
++    // SAFETY: `f` owns this live file descriptor and `t` is a valid
++    // termios.
++    if unsafe { libc::tcsetattr(fd, libc::TCSANOW, &t) } != 0 {
++        return Err(std::io::Error::last_os_error());
++    }
++    Ok(())
++}
++
++/// The data bits, parity, stop bits and flow control of `s` set in the
++/// termios `t`; the rest of `t` is left as it is.
++#[cfg(all(unix, not(any(target_arch = "wasm32", target_os = "android"))))]
++fn set_line(t: &mut libc::termios, s: &SerialSettings) {
+     t.c_cflag &= !(libc::CSIZE | libc::PARENB | libc::PARODD | libc::CSTOPB | libc::CRTSCTS);
+     t.c_cflag |= libc::CLOCAL | libc::CREAD;
+     t.c_cflag |= if s.data_bits == 7 { libc::CS7 } else { libc::CS8 };
+@@ -214,19 +234,6 @@ pub fn configure_port(f: &std::fs::File, s: &SerialSettings) -> std::io::Result<
+         FlowControl::RtsCts => t.c_cflag |= libc::CRTSCTS,
+         FlowControl::None | FlowControl::DtrDsr => {}
+     }
+-    // SAFETY: `t` is a valid termios and `speed` one of the system's
+-    // speed constants.
+-    if unsafe { libc::cfsetispeed(&mut t, speed) } != 0
+-        || unsafe { libc::cfsetospeed(&mut t, speed) } != 0
+-    {
+-        return Err(std::io::Error::last_os_error());
+-    }
+-    // SAFETY: `f` owns this live file descriptor and `t` is a valid
+-    // termios.
+-    if unsafe { libc::tcsetattr(fd, libc::TCSANOW, &t) } != 0 {
+-        return Err(std::io::Error::last_os_error());
+-    }
+-    Ok(())
+ }
+ 
+ /// Set the line settings `s` on the open port `f`: speed, data bits,
+@@ -804,6 +811,56 @@ mod tests {
+         t
+     }
+ 
++    #[cfg(all(unix, not(any(target_arch = "wasm32", target_os = "android"))))]
++    #[test]
++    fn termios_flags_for_each_line_setting() {
++        // SAFETY: an all-zero termios is a valid value of this C struct.
++        let mut t: libc::termios = unsafe { std::mem::zeroed() };
++        t.c_iflag = libc::IXANY;
++        set_line(
++            &mut t,
++            &SerialSettings {
++                configure: true,
++                baud: 38400,
++                parity: Parity::Even,
++                data_bits: 7,
++                stop_bits: 2,
++                flow: FlowControl::RtsCts,
++            },
++        );
++        assert_eq!(t.c_cflag & libc::CSIZE, libc::CS7);
++        assert_eq!(t.c_cflag & (libc::PARENB | libc::PARODD), libc::PARENB);
++        assert_ne!(t.c_cflag & libc::CSTOPB, 0);
++        assert_ne!(t.c_cflag & libc::CRTSCTS, 0);
++        assert_eq!(t.c_cflag & (libc::CLOCAL | libc::CREAD), libc::CLOCAL | libc::CREAD);
++        assert_eq!(t.c_iflag & (libc::IXON | libc::IXOFF | libc::IXANY), 0);
++
++        set_line(
++            &mut t,
++            &SerialSettings {
++                configure: true,
++                baud: 9600,
++                parity: Parity::Odd,
++                data_bits: 8,
++                stop_bits: 1,
++                flow: FlowControl::XonXoff,
++            },
++        );
++        assert_eq!(t.c_cflag & libc::CSIZE, libc::CS8);
++        assert_eq!(t.c_cflag & (libc::PARENB | libc::PARODD), libc::PARENB | libc::PARODD);
++        assert_eq!(t.c_cflag & libc::CSTOPB, 0);
++        assert_eq!(t.c_cflag & libc::CRTSCTS, 0);
++        assert_eq!(t.c_iflag & (libc::IXON | libc::IXOFF), libc::IXON | libc::IXOFF);
++
++        set_line(&mut t, &SerialSettings::default());
++        assert_eq!(t.c_cflag & libc::CSIZE, libc::CS8);
++        assert_eq!(t.c_cflag & libc::PARENB, 0);
++        assert_eq!(t.c_iflag & (libc::IXON | libc::IXOFF), 0);
++    }
++
++    /// A port set through the system: the pseudo-terminal keeps the speed,
++    /// the stop bits and the flow control (it always reads 8 data bits and
++    /// no parity, so those are checked by the test above).
+     #[cfg(target_os = "linux")]
+     #[test]
+     fn a_port_gets_its_speed_parity_and_flow_control() {
+@@ -821,9 +878,6 @@ mod tests {
+         let t = line_of(&port);
+         // SAFETY: `t` is a termios read from the port.
+         assert_eq!(unsafe { libc::cfgetospeed(&t) }, libc::B38400);
+-        assert_eq!(t.c_cflag & libc::CSIZE, libc::CS7);
+-        assert_ne!(t.c_cflag & libc::PARENB, 0);
+-        assert_eq!(t.c_cflag & libc::PARODD, 0);
+         assert_ne!(t.c_cflag & libc::CSTOPB, 0);
+         assert_ne!(t.c_cflag & libc::CRTSCTS, 0);
+         assert_eq!(t.c_iflag & (libc::IXON | libc::IXOFF), 0);
+@@ -840,8 +894,6 @@ mod tests {
+         let t = line_of(&port);
+         // SAFETY: `t` is a termios read from the port.
+         assert_eq!(unsafe { libc::cfgetospeed(&t) }, libc::B9600);
+-        assert_eq!(t.c_cflag & libc::CSIZE, libc::CS8);
+-        assert_eq!(t.c_cflag & (libc::PARENB | libc::PARODD), libc::PARENB | libc::PARODD);
+         assert_eq!(t.c_cflag & libc::CSTOPB, 0);
+         assert_eq!(t.c_cflag & libc::CRTSCTS, 0);
+         assert_eq!(t.c_iflag & (libc::IXON | libc::IXOFF), libc::IXON | libc::IXOFF);
