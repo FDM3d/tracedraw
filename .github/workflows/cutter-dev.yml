@@ -1,0 +1,197 @@
+# Development helper for the plotter port settings (FDM3d fork only).
+# Applies the patches and strings script in dev/ to main, builds and tests it on Linux,
+# Windows and macOS, saves the results to the cutter-ci-logs branch and,
+# when Linux and Windows pass, commits the change to the
+# cutter-serial-settings branch. Removed once the work is done.
+name: cutter-dev
+
+on:
+  push:
+    branches: [cutter-dev]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cutter-dev
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - name: Apply the patch
+        shell: bash
+        run: |
+          for p in dev/*.patch; do git apply --whitespace=nowarn "$p" || exit 1; done
+          py=$(command -v python3 || command -v python)
+          if [ -f dev/apply-strings.py ]; then "$py" dev/apply-strings.py; fi
+      - uses: dtolnay/rust-toolchain@1.97.0
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: cutter-dev
+      - name: Linux system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libxkbcommon-dev libwayland-dev libgl1-mesa-dev \
+            libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgtk-3-dev
+      - name: Build and test
+        shell: bash
+        run: |
+          mkdir -p out
+          set +e
+          cargo test -p tracedraw --lib --no-run > out/build.txt 2>&1
+          echo "build exit $?" > out/status.txt
+          filters=$(cat dev/tests.txt 2>/dev/null)
+          cargo test -p tracedraw --lib -- $filters > out/test.txt 2>&1
+          echo "test exit $?" >> out/status.txt
+          grep -E "^(error|warning)(\[|:)" -A 20 out/build.txt > out/build-problems.txt
+          true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux
+          path: out/
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - name: Keep line ends as they are
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v5
+      - name: Apply the patch
+        shell: bash
+        run: |
+          for p in dev/*.patch; do git apply --whitespace=nowarn "$p" || exit 1; done
+          py=$(command -v python3 || command -v python)
+          if [ -f dev/apply-strings.py ]; then "$py" dev/apply-strings.py; fi
+      - uses: dtolnay/rust-toolchain@1.97.0
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: cutter-dev
+      - name: Build and test
+        shell: bash
+        run: |
+          mkdir -p out
+          set +e
+          cargo test -p tracedraw --lib --no-run > out/build.txt 2>&1
+          echo "build exit $?" > out/status.txt
+          cargo test -p tracedraw --lib -- tracecut_send > out/test.txt 2>&1
+          echo "test exit $?" >> out/status.txt
+          grep -E "^(error|warning)(\[|:)" -A 20 out/build.txt > out/build-problems.txt
+          true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows
+          path: out/
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - name: Apply the patch
+        shell: bash
+        run: |
+          for p in dev/*.patch; do git apply --whitespace=nowarn "$p" || exit 1; done
+          py=$(command -v python3 || command -v python)
+          if [ -f dev/apply-strings.py ]; then "$py" dev/apply-strings.py; fi
+      - uses: dtolnay/rust-toolchain@1.97.0
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: cutter-dev
+      - name: Build
+        shell: bash
+        run: |
+          mkdir -p out
+          set +e
+          cargo check -p tracedraw --lib > out/build.txt 2>&1
+          echo "build exit $?" > out/status.txt
+          grep -E "^(error|warning)(\[|:)" -A 20 out/build.txt > out/build-problems.txt
+          true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macos
+          path: out/
+
+  report:
+    needs: [linux, windows, macos]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/logs
+      - name: Save the results
+        shell: bash
+        run: |
+          logs="$RUNNER_TEMP/logs"
+          patch_sha=$(cat dev/* | git hash-object --stdin)
+          {
+            echo "run ${{ github.run_id }} commit ${GITHUB_SHA::7} patch ${patch_sha::12}"
+            for os in linux windows macos; do
+              echo "== $os"
+              cat "$logs/$os/status.txt" 2>/dev/null || echo "no result"
+            done
+          } > "$RUNNER_TEMP/summary.txt"
+          # Short logs: the problems and the ends of the logs.
+          for os in linux windows macos; do
+            for f in build test; do
+              if [ -f "$logs/$os/$f.txt" ]; then
+                tail -n 250 "$logs/$os/$f.txt" > "$logs/$os/$f-tail.txt"
+                grep -E "FAILED|panicked|failed|^test result" "$logs/$os/$f.txt" | head -n 80 > "$logs/$os/$f-results.txt"
+              fi
+            done
+            rm -f "$logs/$os/build.txt" "$logs/$os/test.txt"
+          done
+          cp "$RUNNER_TEMP/summary.txt" "$logs/summary.txt"
+          git config user.name "FDM3d"
+          git config user.email "363323995+FDM3d@users.noreply.github.com"
+          git checkout -q --orphan ci-logs
+          git rm -rfq .
+          cp -r "$logs"/. .
+          git add -A
+          git commit -qm "Results of run ${{ github.run_id }}"
+          git push -qf origin HEAD:cutter-ci-logs
+          cat "$RUNNER_TEMP/summary.txt"
+
+  publish:
+    needs: [linux, windows, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/logs
+      - name: Only when the build and the tests passed
+        shell: bash
+        run: |
+          for os in linux windows; do
+            grep -qx "build exit 0" "$RUNNER_TEMP/logs/$os/status.txt"
+            grep -qx "test exit 0" "$RUNNER_TEMP/logs/$os/status.txt"
+          done
+          grep -qx "build exit 0" "$RUNNER_TEMP/logs/macos/status.txt"
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Commit the change on top of main
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/dev"
+          cp dev/* "$RUNNER_TEMP/dev/"
+          git config user.name "FDM3d"
+          git config user.email "363323995+FDM3d@users.noreply.github.com"
+          git checkout -q -B cutter-serial-settings origin/main
+          for p in "$RUNNER_TEMP"/dev/*.patch; do git apply --index --whitespace=nowarn "$p"; done
+          if [ -f "$RUNNER_TEMP/dev/apply-strings.py" ]; then python3 "$RUNNER_TEMP/dev/apply-strings.py"; fi
+          git add -A
+          git commit -q -F "$RUNNER_TEMP/dev/commit-message.txt"
+          git push -qf origin cutter-serial-settings
