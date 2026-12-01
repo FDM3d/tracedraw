@@ -1,0 +1,22 @@
+diff --git a/apps/tracedraw/src/tracecut_send.rs b/apps/tracedraw/src/tracecut_send.rs
+index 798fbaa..f52f73c 100644
+--- a/apps/tracedraw/src/tracecut_send.rs
++++ b/apps/tracedraw/src/tracecut_send.rs
+@@ -891,7 +891,7 @@ mod tests {
+     #[test]
+     fn a_send_says_how_it_went() {
+         // Nothing listens on port 1.
+-        let failed = send(Destination::Network, "127.0.0.1:1", b"IN;");
++        let failed = send(Destination::Network, "127.0.0.1:1", b"IN;", None);
+         assert!(failed.contains("127.0.0.1:1"), "{failed}");
+         let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("listen");
+         let to = format!("127.0.0.1:{}", listener.local_addr().expect("addr").port());
+@@ -902,7 +902,7 @@ mod tests {
+             s.read_to_end(&mut buf).expect("read");
+             buf
+         });
+-        let ok = send(Destination::Network, &to, b"IN;");
++        let ok = send(Destination::Network, &to, b"IN;", None);
+         assert_eq!(got.join().expect("join"), b"IN;");
+         assert_ne!(ok, failed);
+         assert!(ok.contains('3'), "{ok}");
