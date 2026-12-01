@@ -1,0 +1,250 @@
+[1m[33mwarning[0m[1m: use of deprecated method `egui::CentralPanel::show_inside`: Renamed to `show`[0m
+   [1m[94m--> [0mapps/tracedraw/src/ui/text_field_menu.rs:454:47
+    [1m[94m|[0m
+[1m[94m454[0m [1m[94m|[0m                 egui::CentralPanel::default().show_inside(ui, |ui| {
+    [1m[94m|[0m                                               [1m[33m^^^^^^^^^^^[0m
+
+[1m[33mwarning[0m[1m: unused variable: `b`[0m
+     [1m[94m--> [0mapps/tracedraw/src/app.rs:14001:13
+      [1m[94m|[0m
+[1m[94m14001[0m [1m[94m|[0m         let b = app.selection[0];
+      [1m[94m|[0m             [1m[33m^[0m [1m[33mhelp: if this is intentional, prefix it with an underscore: `_b`[0m
+      [1m[94m|[0m
+      [1m[94m= [0m[1mnote[0m: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
+    [1m[94m--> [0mapps/tracedraw/src/canvas.rs:5747:13
+     [1m[94m|[0m
+[1m[94m5747[0m [1m[94m|[0m         let mut drawn = |app: &App| {
+     [1m[94m|[0m             [1m[94m----[0m[1m[33m^^^^^[0m
+     [1m[94m|[0m             [1m[94m|[0m
+     [1m[94m|[0m             [1m[94mhelp: remove this `mut`[0m
+     [1m[94m|[0m
+     [1m[94m= [0m[1mnote[0m: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
+    [1m[94m--> [0mapps/tracedraw/src/dimensions.rs:4005:13
+     [1m[94m|[0m
+[1m[94m4005[0m [1m[94m|[0m         let mut time = |app: &mut App| {
+     [1m[94m|[0m             [1m[94m----[0m[1m[33m^^^^[0m
+     [1m[94m|[0m             [1m[94m|[0m
+     [1m[94m|[0m             [1m[94mhelp: remove this `mut`[0m
+
+[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
+    [1m[94m--> [0mapps/tracedraw/src/dimensions.rs:4029:13
+     [1m[94m|[0m
+[1m[94m4029[0m [1m[94m|[0m         let mut page = |place: fn(i: f64) -> (Point, Point)| {
+     [1m[94m|[0m             [1m[94m----[0m[1m[33m^^^^[0m
+     [1m[94m|[0m             [1m[94m|[0m
+     [1m[94m|[0m             [1m[94mhelp: remove this `mut`[0m
+
+[1m[33mwarning[0m[1m: unused variable: `id`[0m
+    [1m[94m--> [0mapps/tracedraw/src/export.rs:7271:13
+     [1m[94m|[0m
+[1m[94m7271[0m [1m[94m|[0m         let id = app
+     [1m[94m|[0m             [1m[33m^^[0m [1m[33mhelp: if this is intentional, prefix it with an underscore: `_id`[0m
+
+[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
+    [1m[94m--> [0mapps/tracedraw/src/imposition.rs:1696:9
+     [1m[94m|[0m
+[1m[94m1696[0m [1m[94m|[0m     let mut hline = |y: f64, p: &mut BezPath| {
+     [1m[94m|[0m         [1m[94m----[0m[1m[33m^^^^^[0m
+     [1m[94m|[0m         [1m[94m|[0m
+     [1m[94m|[0m         [1m[94mhelp: remove this `mut`[0m
+
+[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
+    [1m[94m--> [0mapps/tracedraw/src/ops.rs:2859:13
+     [1m[94m|[0m
+[1m[94m2859[0m [1m[94m|[0m         let mut square = |app: &mut App, r: Rect, c: Color| {
+     [1m[94m|[0m             [1m[94m----[0m[1m[33m^^^^^^[0m
+     [1m[94m|[0m             [1m[94m|[0m
+     [1m[94m|[0m             [1m[94mhelp: remove this `mut`[0m
+
+[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
+    [1m[94m--> [0mapps/tracedraw/src/pick_drag_tests.rs:7958:9
+     [1m[94m|[0m
+[1m[94m7958[0m [1m[94m|[0m     let mut grabbed = |app: &mut App, off: f32, dir: egui::Vec2| {
+     [1m[94m|[0m         [1m[94m----[0m[1m[33m^^^^^^^[0m
+     [1m[94m|[0m         [1m[94m|[0m
+     [1m[94m|[0m         [1m[94mhelp: remove this `mut`[0m
+
+[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
+    [1m[94m--> [0mapps/tracedraw/src/raster.rs:2474:13
+     [1m[94m|[0m
+[1m[94m2474[0m [1m[94m|[0m         let mut pass = |raster: &mut Raster, revision: u64, zoom: f32, time: f64| {
+     [1m[94m|[0m             [1m[94m----[0m[1m[33m^^^^[0m
+     [1m[94m|[0m             [1m[94m|[0m
+     [1m[94m|[0m             [1m[94mhelp: remove this `mut`[0m
+
+[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
+    [1m[94m--> [0mapps/tracedraw/src/raster.rs:2548:13
+     [1m[94m|[0m
+[1m[94m2548[0m [1m[94m|[0m         let mut pass_at = |raster: &mut Raster, revision: u64, dpi: Option<f64>| {
+     [1m[94m|[0m             [1m[94m----[0m[1m[33m^^^^^^^[0m
+     [1m[94m|[0m             [1m[94m|[0m
+     [1m[94m|[0m             [1m[94mhelp: remove this `mut`[0m
+
+[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
+    [1m[94m--> [0mapps/tracedraw/src/raster.rs:3470:13
+     [1m[94m|[0m
+[1m[94m3470[0m [1m[94m|[0m         let mut frame = |raster: &mut Raster, revision: u64| {
+     [1m[94m|[0m             [1m[94m----[0m[1m[33m^^^^^[0m
+     [1m[94m|[0m             [1m[94m|[0m
+     [1m[94m|[0m             [1m[94mhelp: remove this `mut`[0m
+
+[1m[33mwarning[0m[1m: unused variable: `id`[0m
+    [1m[94m--> [0mapps/tracedraw/src/table_tool.rs:1201:23
+     [1m[94m|[0m
+[1m[94m1201[0m [1m[94m|[0m         let (mut app, id) = app_with_table();
+     [1m[94m|[0m                       [1m[33m^^[0m [1m[33mhelp: if this is intentional, prefix it with an underscore: `_id`[0m
+
+[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
+    [1m[94m--> [0mapps/tracedraw/src/ui/bars.rs:2897:13
+     [1m[94m|[0m
+[1m[94m2897[0m [1m[94m|[0m         let mut named = |icons: bool| -> bool {
+     [1m[94m|[0m             [1m[94m----[0m[1m[33m^^^^^[0m
+     [1m[94m|[0m             [1m[94m|[0m
+     [1m[94m|[0m             [1m[94mhelp: remove this `mut`[0m
+
+[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
+    [1m[94m--> [0mapps/tracedraw/src/ui/dockers.rs:6073:13
+     [1m[94m|[0m
+[1m[94m6073[0m [1m[94m|[0m         let mut run = |app: &mut App| {
+     [1m[94m|[0m             [1m[94m----[0m[1m[33m^^^[0m
+     [1m[94m|[0m             [1m[94m|[0m
+     [1m[94m|[0m             [1m[94mhelp: remove this `mut`[0m
+
+[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
+    [1m[94m--> [0mapps/tracedraw/src/ui/menus.rs:2243:13
+     [1m[94m|[0m
+[1m[94m2243[0m [1m[94m|[0m         let mut run = |app: &mut App, key: &str| {
+     [1m[94m|[0m             [1m[94m----[0m[1m[33m^^^[0m
+     [1m[94m|[0m             [1m[94m|[0m
+     [1m[94m|[0m             [1m[94mhelp: remove this `mut`[0m
+
+[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
+    [1m[94m--> [0mapps/tracedraw/src/ui/options.rs:7796:13
+     [1m[94m|[0m
+[1m[94m7796[0m [1m[94m|[0m         let mut frame = |app: &mut App, events: Vec<egui::Event>| {
+     [1m[94m|[0m             [1m[94m----[0m[1m[33m^^^^^[0m
+     [1m[94m|[0m             [1m[94m|[0m
+     [1m[94m|[0m             [1m[94mhelp: remove this `mut`[0m
+
+[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
+    [1m[94m--> [0mapps/tracedraw/src/ui/palette.rs:3111:13
+     [1m[94m|[0m
+[1m[94m3111[0m [1m[94m|[0m         let mut frame = |app: &mut App, events: Vec<egui::Event>| -> Vec<(String, egui::Rect)> {
+     [1m[94m|[0m             [1m[94m----[0m[1m[33m^^^^^[0m
+     [1m[94m|[0m             [1m[94m|[0m
+     [1m[94m|[0m             [1m[94mhelp: remove this `mut`[0m
+
+[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
+   [1m[94m--> [0mapps/tracedraw/src/ui/preview.rs:613:13
+    [1m[94m|[0m
+[1m[94m613[0m [1m[94m|[0m         let mut frame = |doc: &tracedraw_core::Document, rev: u64| {
+    [1m[94m|[0m             [1m[94m----[0m[1m[33m^^^^^[0m
+    [1m[94m|[0m             [1m[94m|[0m
+    [1m[94m|[0m             [1m[94mhelp: remove this `mut`[0m
+
+[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
+    [1m[94m--> [0mapps/tracedraw/src/ui/status.rs:1003:13
+     [1m[94m|[0m
+[1m[94m1003[0m [1m[94m|[0m         let mut has_tip = |app: &mut App, width: f32| {
+     [1m[94m|[0m             [1m[94m----[0m[1m[33m^^^^^^^[0m
+     [1m[94m|[0m             [1m[94m|[0m
+     [1m[94m|[0m             [1m[94mhelp: remove this `mut`[0m
+
+[1m[33mwarning[0m[1m: type `canvas::MeshGridCache` is more private than the item `app::App::mesh_grid_cache`[0m
+    [1m[94m--> [0mapps/tracedraw/src/app.rs:1631:5
+     [1m[94m|[0m
+[1m[94m1631[0m [1m[94m|[0m     pub mesh_grid_cache: std::cell::RefCell<crate::canvas::MeshGridCache>,
+     [1m[94m|[0m     [1m[33m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m [1m[33mfield `app::App::mesh_grid_cache` is reachable at visibility `pub`[0m
+     [1m[94m|[0m
+[1m[92mnote[0m: but type `canvas::MeshGridCache` is only usable at visibility `pub(crate)`
+    [1m[94m--> [0mapps/tracedraw/src/canvas.rs:5151:1
+     [1m[94m|[0m
+[1m[94m5151[0m [1m[94m|[0m pub(crate) struct MeshGridCache {
+     [1m[94m|[0m [1m[92m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+     [1m[94m= [0m[1mnote[0m: `#[warn(private_interfaces)]` on by default
+
+[1m[33mwarning[0m[1m: field `photo` is never read[0m
+  [1m[94m--> [0mapps/tracedraw/src/mockup_tests.rs:81:9
+   [1m[94m|[0m
+[1m[94m80[0m [1m[94m|[0m pub struct Mockup {
+   [1m[94m|[0m            [1m[94m------[0m [1m[94mfield in this struct[0m
+[1m[94m81[0m [1m[94m|[0m     pub photo: ShapeId,
+   [1m[94m|[0m         [1m[33m^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mnote[0m: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+[1m[33mwarning[0m[1m: function `wants_background` is never used[0m
+  [1m[94m--> [0mapps/tracedraw/src/opening.rs:62:8
+   [1m[94m|[0m
+[1m[94m62[0m [1m[94m|[0m pub fn wants_background(path: &Path) -> Option<u64> {
+   [1m[94m|[0m        [1m[33m^^^^^^^^^^^^^^^^[0m
+
+[1m[33mwarning[0m[1m: field `stray` is never read[0m
+   [1m[94m--> [0mapps/tracedraw/src/trace_fit.rs:205:9
+    [1m[94m|[0m
+[1m[94m198[0m [1m[94m|[0m pub(crate) struct Fitted {
+    [1m[94m|[0m                   [1m[94m------[0m [1m[94mfield in this struct[0m
+[1m[94m...[0m
+[1m[94m205[0m [1m[94m|[0m     pub stray: f64,
+    [1m[94m|[0m         [1m[33m^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: `Fitted` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+[1m[33mwarning[0m[1m: field `straight` is never read[0m
+   [1m[94m--> [0mapps/tracedraw/src/trace_fit.rs:469:5
+    [1m[94m|[0m
+[1m[94m467[0m [1m[94m|[0m struct Side {
+    [1m[94m|[0m        [1m[94m----[0m [1m[94mfield in this struct[0m
+[1m[94m468[0m [1m[94m|[0m     line: (Point, Vec2),
+[1m[94m469[0m [1m[94m|[0m     straight: bool,
+    [1m[94m|[0m     [1m[33m^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: `Side` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+[1m[33mwarning[0m[1m: function `paint_grip` is never used[0m
+   [1m[94m--> [0mapps/tracedraw/src/ui/bars.rs:932:4
+    [1m[94m|[0m
+[1m[94m932[0m [1m[94m|[0m fn paint_grip(ui: &Ui, r: Rect) {
+    [1m[94m|[0m    [1m[33m^^^^^^^^^^[0m
+
+[1m[33mwarning[0m[1m: function `dim` is never used[0m
+  [1m[94m--> [0mapps/tracedraw/src/ui/contour_bar.rs:19:4
+   [1m[94m|[0m
+[1m[94m19[0m [1m[94m|[0m fn dim(ui: &mut Ui, text: String) {
+   [1m[94m|[0m    [1m[33m^^^[0m
+
+[1m[33mwarning[0m[1m: function `dim` is never used[0m
+  [1m[94m--> [0mapps/tracedraw/src/ui/crop_bar.rs:17:4
+   [1m[94m|[0m
+[1m[94m17[0m [1m[94m|[0m fn dim(ui: &mut Ui, text: String) {
+   [1m[94m|[0m    [1m[33m^^^[0m
+
+[1m[33mwarning[0m[1m: method `skip` is never used[0m
+  [1m[94m--> [0mapps/tracedraw/src/ui/form_grid.rs:90:12
+   [1m[94m|[0m
+[1m[94m42[0m [1m[94m|[0m impl Row<'_> {
+   [1m[94m|[0m [1m[94m------------[0m [1m[94mmethod in this implementation[0m
+[1m[94m...[0m
+[1m[94m90[0m [1m[94m|[0m     pub fn skip(&mut self, span: u8) {
+   [1m[94m|[0m            [1m[33m^^^^[0m
+
+[1m[33mwarning[0m[1m: unused `std::result::Result` that must be used[0m
+    [1m[94m--> [0mapps/tracedraw/src/tracecut_nest.rs:1100:9
+     [1m[94m|[0m
+[1m[94m1100[0m [1m[94m|[0m         app.engine.undo();
+     [1m[94m|[0m         [1m[33m^^^^^^^^^^^^^^^^^[0m
+     [1m[94m|[0m
+     [1m[94m= [0m[1mnote[0m: this `Result` may be an `Err` variant, which should be handled
+     [1m[94m= [0m[1mnote[0m: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default
+[1m[96mhelp[0m: use `let _ = ...` to ignore the resulting value
+     [1m[94m|[0m
+[1m[94m1100[0m [1m[94m| [0m        [92mlet _ = [0mapp.engine.undo();
+     [1m[94m|[0m         [92m+++++++[0m
+
+[1m[33mwarning[0m: `tracedraw` (lib test) generated 36 warnings (run `cargo fix --lib -p tracedraw --tests` to apply 19 suggestions)
+[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 2m 28s
+[1m[92m  Executable[0m unittests src/lib.rs (target/debug/deps/tracedraw-b05c0d3fc9e7fcd1)

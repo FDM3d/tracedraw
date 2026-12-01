@@ -1,0 +1,9 @@
+run 46573598126 commit 45dea69 patch 7ef565fc5130
+== linux
+build exit 0
+test exit 0
+== windows
+build exit 0
+test exit 0
+== macos
+build exit 0
