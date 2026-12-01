@@ -628,4 +628,4 @@ index f2e2182..579e595 100644
 +  refuses it and nothing is sent. Off, the port is used as the system
 +  or the cutter's driver left it. Saved settings from before have it
 +  off.
-- **Test cut**: cuts, at once and with these settings, a square of the
+ - **Test cut**: cuts, at once and with these settings, a square of the
