@@ -1,0 +1,250 @@
+[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
+    [1m[94m--> [0mapps/tracedraw/src/ui/bars.rs:2897:13
+     [1m[94m|[0m
+[1m[94m2897[0m [1m[94m|[0m         let mut named = |icons: bool| -> bool {
+     [1m[94m|[0m             [1m[94m----[0m[1m[33m^^^^^[0m
+     [1m[94m|[0m             [1m[94m|[0m
+     [1m[94m|[0m             [1m[94mhelp: remove this `mut`[0m
+
+[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
+    [1m[94m--> [0mapps/tracedraw/src/ui/dockers.rs:6073:13
+     [1m[94m|[0m
+[1m[94m6073[0m [1m[94m|[0m         let mut run = |app: &mut App| {
+     [1m[94m|[0m             [1m[94m----[0m[1m[33m^^^[0m
+     [1m[94m|[0m             [1m[94m|[0m
+     [1m[94m|[0m             [1m[94mhelp: remove this `mut`[0m
+
+[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
+    [1m[94m--> [0mapps/tracedraw/src/ui/menus.rs:2243:13
+     [1m[94m|[0m
+[1m[94m2243[0m [1m[94m|[0m         let mut run = |app: &mut App, key: &str| {
+     [1m[94m|[0m             [1m[94m----[0m[1m[33m^^^[0m
+     [1m[94m|[0m             [1m[94m|[0m
+     [1m[94m|[0m             [1m[94mhelp: remove this `mut`[0m
+
+[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
+    [1m[94m--> [0mapps/tracedraw/src/ui/options.rs:7796:13
+     [1m[94m|[0m
+[1m[94m7796[0m [1m[94m|[0m         let mut frame = |app: &mut App, events: Vec<egui::Event>| {
+     [1m[94m|[0m             [1m[94m----[0m[1m[33m^^^^^[0m
+     [1m[94m|[0m             [1m[94m|[0m
+     [1m[94m|[0m             [1m[94mhelp: remove this `mut`[0m
+
+[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
+    [1m[94m--> [0mapps/tracedraw/src/ui/palette.rs:3111:13
+     [1m[94m|[0m
+[1m[94m3111[0m [1m[94m|[0m         let mut frame = |app: &mut App, events: Vec<egui::Event>| -> Vec<(String, egui::Rect)> {
+     [1m[94m|[0m             [1m[94m----[0m[1m[33m^^^^^[0m
+     [1m[94m|[0m             [1m[94m|[0m
+     [1m[94m|[0m             [1m[94mhelp: remove this `mut`[0m
+
+[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
+   [1m[94m--> [0mapps/tracedraw/src/ui/preview.rs:613:13
+    [1m[94m|[0m
+[1m[94m613[0m [1m[94m|[0m         let mut frame = |doc: &tracedraw_core::Document, rev: u64| {
+    [1m[94m|[0m             [1m[94m----[0m[1m[33m^^^^^[0m
+    [1m[94m|[0m             [1m[94m|[0m
+    [1m[94m|[0m             [1m[94mhelp: remove this `mut`[0m
+
+[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
+    [1m[94m--> [0mapps/tracedraw/src/ui/status.rs:1003:13
+     [1m[94m|[0m
+[1m[94m1003[0m [1m[94m|[0m         let mut has_tip = |app: &mut App, width: f32| {
+     [1m[94m|[0m             [1m[94m----[0m[1m[33m^^^^^^^[0m
+     [1m[94m|[0m             [1m[94m|[0m
+     [1m[94m|[0m             [1m[94mhelp: remove this `mut`[0m
+
+[1m[33mwarning[0m[1m: type `canvas::MeshGridCache` is more private than the item `app::App::mesh_grid_cache`[0m
+    [1m[94m--> [0mapps/tracedraw/src/app.rs:1631:5
+     [1m[94m|[0m
+[1m[94m1631[0m [1m[94m|[0m     pub mesh_grid_cache: std::cell::RefCell<crate::canvas::MeshGridCache>,
+     [1m[94m|[0m     [1m[33m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m [1m[33mfield `app::App::mesh_grid_cache` is reachable at visibility `pub`[0m
+     [1m[94m|[0m
+[1m[92mnote[0m: but type `canvas::MeshGridCache` is only usable at visibility `pub(crate)`
+    [1m[94m--> [0mapps/tracedraw/src/canvas.rs:5151:1
+     [1m[94m|[0m
+[1m[94m5151[0m [1m[94m|[0m pub(crate) struct MeshGridCache {
+     [1m[94m|[0m [1m[92m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+     [1m[94m= [0m[1mnote[0m: `#[warn(private_interfaces)]` on by default
+
+[1m[33mwarning[0m[1m: field `photo` is never read[0m
+  [1m[94m--> [0mapps/tracedraw/src/mockup_tests.rs:81:9
+   [1m[94m|[0m
+[1m[94m80[0m [1m[94m|[0m pub struct Mockup {
+   [1m[94m|[0m            [1m[94m------[0m [1m[94mfield in this struct[0m
+[1m[94m81[0m [1m[94m|[0m     pub photo: ShapeId,
+   [1m[94m|[0m         [1m[33m^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mnote[0m: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+[1m[33mwarning[0m[1m: function `wants_background` is never used[0m
+  [1m[94m--> [0mapps/tracedraw/src/opening.rs:62:8
+   [1m[94m|[0m
+[1m[94m62[0m [1m[94m|[0m pub fn wants_background(path: &Path) -> Option<u64> {
+   [1m[94m|[0m        [1m[33m^^^^^^^^^^^^^^^^[0m
+
+[1m[33mwarning[0m[1m: field `stray` is never read[0m
+   [1m[94m--> [0mapps/tracedraw/src/trace_fit.rs:205:9
+    [1m[94m|[0m
+[1m[94m198[0m [1m[94m|[0m pub(crate) struct Fitted {
+    [1m[94m|[0m                   [1m[94m------[0m [1m[94mfield in this struct[0m
+[1m[94m...[0m
+[1m[94m205[0m [1m[94m|[0m     pub stray: f64,
+    [1m[94m|[0m         [1m[33m^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: `Fitted` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+[1m[33mwarning[0m[1m: field `straight` is never read[0m
+   [1m[94m--> [0mapps/tracedraw/src/trace_fit.rs:469:5
+    [1m[94m|[0m
+[1m[94m467[0m [1m[94m|[0m struct Side {
+    [1m[94m|[0m        [1m[94m----[0m [1m[94mfield in this struct[0m
+[1m[94m468[0m [1m[94m|[0m     line: (Point, Vec2),
+[1m[94m469[0m [1m[94m|[0m     straight: bool,
+    [1m[94m|[0m     [1m[33m^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: `Side` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+[1m[33mwarning[0m[1m: function `paint_grip` is never used[0m
+   [1m[94m--> [0mapps/tracedraw/src/ui/bars.rs:932:4
+    [1m[94m|[0m
+[1m[94m932[0m [1m[94m|[0m fn paint_grip(ui: &Ui, r: Rect) {
+    [1m[94m|[0m    [1m[33m^^^^^^^^^^[0m
+
+[1m[33mwarning[0m[1m: function `dim` is never used[0m
+  [1m[94m--> [0mapps/tracedraw/src/ui/contour_bar.rs:19:4
+   [1m[94m|[0m
+[1m[94m19[0m [1m[94m|[0m fn dim(ui: &mut Ui, text: String) {
+   [1m[94m|[0m    [1m[33m^^^[0m
+
+[1m[33mwarning[0m[1m: function `dim` is never used[0m
+  [1m[94m--> [0mapps/tracedraw/src/ui/crop_bar.rs:17:4
+   [1m[94m|[0m
+[1m[94m17[0m [1m[94m|[0m fn dim(ui: &mut Ui, text: String) {
+   [1m[94m|[0m    [1m[33m^^^[0m
+
+[1m[33mwarning[0m[1m: method `skip` is never used[0m
+  [1m[94m--> [0mapps/tracedraw/src/ui/form_grid.rs:90:12
+   [1m[94m|[0m
+[1m[94m42[0m [1m[94m|[0m impl Row<'_> {
+   [1m[94m|[0m [1m[94m------------[0m [1m[94mmethod in this implementation[0m
+[1m[94m...[0m
+[1m[94m90[0m [1m[94m|[0m     pub fn skip(&mut self, span: u8) {
+   [1m[94m|[0m            [1m[33m^^^^[0m
+
+[1m[33mwarning[0m[1m: unused `std::result::Result` that must be used[0m
+    [1m[94m--> [0mapps/tracedraw/src/tracecut_nest.rs:1100:9
+     [1m[94m|[0m
+[1m[94m1100[0m [1m[94m|[0m         app.engine.undo();
+     [1m[94m|[0m         [1m[33m^^^^^^^^^^^^^^^^^[0m
+     [1m[94m|[0m
+     [1m[94m= [0m[1mnote[0m: this `Result` may be an `Err` variant, which should be handled
+     [1m[94m= [0m[1mnote[0m: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default
+[1m[96mhelp[0m: use `let _ = ...` to ignore the resulting value
+     [1m[94m|[0m
+[1m[94m1100[0m [1m[94m| [0m        [92mlet _ = [0mapp.engine.undo();
+     [1m[94m|[0m         [92m+++++++[0m
+
+[1m[33mwarning[0m: `tracedraw` (lib test) generated 36 warnings (run `cargo fix --lib -p tracedraw --tests` to apply 19 suggestions)
+[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 0.36s
+[1m[92m     Running[0m unittests src/lib.rs (target/debug/deps/tracedraw-b05c0d3fc9e7fcd1)
+
+running 95 tests
+test i18n::tests::a_missing_language_falls_back_to_english ... ok
+test i18n::tests::a_late_language_file_is_kept_but_not_shown ... ok
+test i18n::tests::locales_choose_the_interface_language ... ok
+test i18n::tests::locales_match_the_closest_supported_language ... ok
+test i18n::tests::parses_escapes_and_comments ... ok
+test i18n::tests::the_browser_fetches_every_language_but_english ... ok
+test i18n::tests::the_desktop_builds_every_language_in ... ok
+test i18n::tests::fallback_to_english_then_key ... ok
+test i18n::tests::the_installer_maps_languages_as_the_app_does ... ok
+test i18n::tests::the_installer_value_is_a_code_or_system ... ok
+test i18n::tests::the_start_language_follows_the_precedence ... ok
+test i18n::tests::ukrainian_is_selected_by_locale_installer_and_saved_choice ... ok
+test i18n::tests::ukrainian_keeps_every_format_placeholder ... ok
+test i18n::tests::windows_language_ids_map_to_our_codes ... ok
+test tracecut::tests::a_preset_of_another_shape_keeps_the_defaults_it_lacks ... ok
+test i18n::tests::a_fetched_language_shows_english_until_it_arrives ... ok
+test tracecut::tests::crossings_select_the_objects_that_cross ... ok
+test i18n::tests::ukrainian_desktop_and_browser_use_the_same_strings ... ok
+test tracecut::tests::a_result_goes_out_of_date_with_the_drawing_selection_or_settings ... ok
+test tracecut::tests::every_tool_is_in_one_group_and_has_strings ... ok
+test tracecut::tests::ok_fixes_the_crossings_in_one_undo_step ... ok
+test tracecut::tests::duplicates_can_be_selected_instead ... ok
+test tracecut::tests::duplicates_are_found_and_ok_deletes_them_in_one_step ... ok
+test tracecut::tests::presets_save_load_and_delete ... ok
+test tracecut::tests::open_tracecut_starts_on_the_tool_picked_last ... ok
+test tracecut::tests::ok_moves_crossing_objects_apart_in_one_undo_step ... ok
+test tracecut_cut::tests::a_send_without_a_target_says_so ... ok
+test tracecut_cut::tests::a_picture_is_cut_round_its_opaque_pixels ... ok
+test tracecut_cut::tests::bleed_and_merged_cut_line_go_round_the_outer_shape ... ok
+test tracecut::tests::the_scene_marks_what_was_found ... ok
+test tracecut_cut::tests::bridges_open_the_outlines_in_one_step ... ok
+test tracecut_cut::tests::colours_are_cut_one_at_a_time_in_one_place_with_shared_marks ... ok
+test tracecut_cut::tests::cut_order_reorders_the_layer_in_one_step ... ok
+test i18n::tests::every_language_covers_english_keys ... ok
+test tracecut_cut::tests::registration_marks_go_around_the_selection_or_in_the_page ... ok
+test tracecut_cut::tests::cut_contour_adds_the_ink_once_and_marks_the_outlines ... ok
+test tracecut_cut::tests::the_check_before_cutting_finds_and_fixes_each_problem ... ok
+test tracecut_cut::tests::the_cut_contour_swatch_is_named_cut_contour ... ok
+test tracecut_cut::tests::the_job_cuts_inner_outlines_first_and_goes_to_hpgl ... ok
+test tracecut_cut::tests::the_test_cut_is_a_small_job ... ok
+test tracecut_cut::tests::the_cnc_program_mills_the_selection_holes_first ... ok
+test tracecut_cut::tests::the_laser_program_goes_by_colour_and_cuts_last ... ok
+test tracecut_make::tests::eyelets_go_round_the_selection_as_one_group_in_one_step ... ok
+test tracecut_cut::tests::weeding_adds_one_group_of_hairlines_in_one_step ... ok
+test tracecut_make::tests::the_cutting_grid_goes_round_the_selection_in_one_step ... ok
+test tracecut_make::tests::the_box_maker_adds_its_panels_without_a_selection ... ok
+test tracecut_make::tests::the_folded_tray_goes_beside_the_selection_or_says_why_not ... ok
+test tracecut_make::tests::without_room_or_selection_nothing_is_added ... ok
+test tracecut_make::tests::the_folded_tray_adds_grooves_then_cuts_in_one_step ... ok
+test tracecut_nest::tests::crop_marks_sit_outside_the_box ... ok
+test tracecut_nest::tests::an_object_too_big_for_the_sheet_is_left_where_it_is ... ok
+test tracecut_nest::tests::copies_and_bleeds_on_the_same_page ... ok
+test tracecut_nest::tests::an_enveloped_object_is_nested_by_what_it_draws ... ok
+test tracecut_nest::tests::perimeter_area_time_and_cost ... ok
+test tracecut_nest::tests::nesting_onto_pages_with_copies_bleed_cut_lines_and_crop_marks ... ok
+test tracecut_send::tests::a_job_reaches_a_listener_on_the_network ... ok
+test tracecut_send::tests::a_job_reaches_a_port_path_and_a_missing_one_fails ... ok
+test tracecut_send::tests::a_job_reaches_a_port_set_raw_unchanged ... ok
+test tracecut_send::tests::a_plain_file_refuses_line_settings_before_anything_is_written ... ok
+test tracecut_send::tests::a_port_gets_its_speed_parity_and_flow_control ... ok
+test tracecut_send::tests::a_printer_job_is_queued_raw_with_lp ... ok
+test tracecut_send::tests::a_send_says_how_it_went ... ok
+test tracecut_nest::tests::rectangle_nesting_moves_the_objects_onto_sheets_in_one_step ... ok
+test tracecut_nest::tests::shape_nesting_places_the_objects_without_overlap ... ok
+test tracecut_send::tests::hosts_and_ports ... ok
+test tracecut_send::tests::line_settings_out_of_range_are_replaced ... ok
+test tracecut_send::tests::plotter_settings_saved_before_the_line_settings_load_with_them_off ... ok
+test tracecut_send::tests::raw_data_reaches_the_queue_unchanged_and_a_refusal_is_the_error ... ok
+test tracecut_send::tests::termios_flags_for_each_line_setting ... ok
+test tracecut_send::tests::the_plotter_offers_a_printer_and_the_laser_does_not ... ok
+test tracecut_send::tests::windows_line_flags_for_each_flow_control ... ok
+test ui::btn_icons::tests::every_picture_draws ... ok
+test ui::btn_icons::tests::icon_keys_reads_each_form ... ok
+test ui::btn_icons::tests::listed_bar_buttons_have_pictures ... ok
+test tracecut_send::tests::an_error_answer_stops_the_send_and_turns_the_beam_off ... ok
+test ui::menu_glyphs::tests::tracecut_has_its_own_picture ... ok
+test tracecut_send::tests::gcode_goes_a_line_at_a_time_without_comments ... ok
+test ui::tracecut::tests::a_window_without_a_selection_changes_nothing_on_ok ... ok
+test ui::tracecut::tests::a_drag_pans_the_preview_and_a_double_click_fits_it ... ok
+test tracecut_nest::tests::nested_objects_never_cross_and_stay_on_the_sheet ... ok
+test ui::tracecut::tests::enter_is_ok_and_ok_is_one_undo_step ... ok
+test ui::tracecut::tests::folded_tray_presets_keep_every_setting ... ok
+test ui::btn_icons::tests::no_text_only_command_buttons ... ok
+test ui::tracecut::tests::find_crossings_moves_crossing_objects_apart_from_the_window ... ok
+test ui::tracecut::tests::the_box_maker_needs_no_selection ... ok
+test ui::tracecut::tests::the_folded_tray_shows_its_pattern_live_and_remembers_its_settings ... ok
+test ui::tracecut::tests::the_preset_shown_is_the_one_loaded ... ok
+test ui::tracecut::tests::the_tool_list_scrolls_in_a_short_window ... ok
+test ui::tracecut::tests::the_measure_tools_show_their_results_without_apply ... ok
+test ui::tracecut::tests::the_wheel_zooms_the_preview_at_the_pointer ... ok
+test ui::tracecut::tests::tools_tracecut_opens_the_window_and_options_can_hide_it ... ok
+test ui::tracecut::tests::without_a_selection_the_preview_says_so_and_ok_is_greyed_out ... ok
+test ui::tracecut::tests::the_window_keeps_its_size_from_frame_to_frame ... ok
+test ui::tracecut::tests::every_tool_draws_with_and_without_a_selection ... ok
+test ui::tracecut::tests::the_corner_buttons_zoom_and_fit_and_each_tool_keeps_its_zoom ... ok
+
+test result: ok. 95 passed; 0 failed; 0 ignored; 0 measured; 4522 filtered out; finished in 4.38s
+

@@ -1,0 +1,9 @@
+run 47897555464 commit c9dd7d1 patch 0204aaa0e651
+== linux
+build exit 0
+test exit 0
+== windows
+build exit 0
+test exit 0
+== macos
+no result
