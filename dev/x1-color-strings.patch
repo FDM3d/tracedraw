@@ -1,0 +1,344 @@
+diff --git a/apps/tracedraw/lang/ar.toml b/apps/tracedraw/lang/ar.toml
+index 2b7c8ee..52aead3 100644
+--- a/apps/tracedraw/lang/ar.toml
++++ b/apps/tracedraw/lang/ar.toml
+@@ -9600,2 +9600,10 @@ tracecut.optimize = "تخطيط ترتيب القص" # mt
+ tracecut.optimize_desc = "يقص الخط الأقرب تاليًا بدءًا من زاوية العمل بدل ترتيب التكديس؛ لا يتغير الرسم." # mt
++tracecut.by_color = "القص لونًا لونًا" # mt
++tracecut.by_color_desc = "كل لون من التحديد مهمة مستقلة تُقص واحدة تلو الأخرى على الفينيل الخاص بها؛ وتوضع كل مهمة حيث توجد كائناتها في الرسم كي تتطابق الألوان." # mt
++tracecut.color_marks = "علامات التسجيل في كل لون" # mt
++tracecut.color_marks_desc = "تُقص علامات التسجيل نفسها حول التحديد كله مع كل لون، لمحاذاة الألوان عند تركيبها." # mt
++tracecut.color_now = "اللون المراد قصه" # mt
++tracecut.no_colors = "لا توجد ألوان للقص في التحديد" # mt
++tracecut.color_objects = "{n} كائنات" # mt
++tracecut.color_of = "اللون {n} من {of}:" # mt
+ tracecut.destination = "إرسال إلى" # mt
+diff --git a/apps/tracedraw/lang/bn.toml b/apps/tracedraw/lang/bn.toml
+index 8c897ab..c5f0e5e 100644
+--- a/apps/tracedraw/lang/bn.toml
++++ b/apps/tracedraw/lang/bn.toml
+@@ -9600,2 +9600,10 @@ tracecut.optimize = "কাটার ক্রম পরিকল্পনা" #
+ tracecut.optimize_desc = "স্ট্যাকের ক্রমের বদলে কাজের কোণ থেকে নিকটতম আউটলাইন পরের বার কাটে; ড্রয়িং বদলায় না।" # mt
++tracecut.by_color = "রং ধরে ধরে কাটুন" # mt
++tracecut.by_color_desc = "নির্বাচনের প্রতিটি রং আলাদা একটি কাজ, নিজের ভিনাইলে একের পর এক কাটা হয়; প্রতিটি কাজ সেখানেই বসে যেখানে তার বস্তুগুলো ড্রয়িংয়ে আছে, যাতে রংগুলো মেলে।" # mt
++tracecut.color_marks = "প্রতিটি রঙে রেজিস্ট্রেশন চিহ্ন" # mt
++tracecut.color_marks_desc = "পুরো নির্বাচনের চারপাশের একই রেজিস্ট্রেশন চিহ্ন প্রতিটি রঙের সাথে কাটা হয়, লাগানোর সময় রংগুলো মেলাতে।" # mt
++tracecut.color_now = "কাটার রং" # mt
++tracecut.no_colors = "নির্বাচনে কাটার মতো কোনো রং নেই" # mt
++tracecut.color_objects = "{n}টি বস্তু" # mt
++tracecut.color_of = "রং {n} / {of}:" # mt
+ tracecut.destination = "পাঠান" # mt
+diff --git a/apps/tracedraw/lang/cs.toml b/apps/tracedraw/lang/cs.toml
+index f3765f2..d8d8e13 100644
+--- a/apps/tracedraw/lang/cs.toml
++++ b/apps/tracedraw/lang/cs.toml
+@@ -9600,2 +9600,10 @@ tracecut.optimize = "Plánovat pořadí řezání" # mt
+ tracecut.optimize_desc = "Řeže jako další nejbližší obrys od rohu práce místo pořadí vrstvení; kresba se nemění." # mt
++tracecut.by_color = "Řezat barvu po barvě" # mt
++tracecut.by_color_desc = "Každá barva výběru je samostatná úloha, řezaná jedna po druhé na vlastní fólii; každá úloha leží tam, kde jsou její objekty v kresbě, aby barvy lícovaly." # mt
++tracecut.color_marks = "Registrační značky v každé barvě" # mt
++tracecut.color_marks_desc = "Stejné registrační značky kolem celého výběru se řežou s každou barvou, aby se barvy při aplikaci srovnaly." # mt
++tracecut.color_now = "Barva k řezání" # mt
++tracecut.no_colors = "Ve výběru nejsou barvy k řezání" # mt
++tracecut.color_objects = "{n} objektů" # mt
++tracecut.color_of = "Barva {n} z {of}:" # mt
+ tracecut.destination = "Odeslat do" # mt
+diff --git a/apps/tracedraw/lang/de.toml b/apps/tracedraw/lang/de.toml
+index 02e4992..fe2fa36 100644
+--- a/apps/tracedraw/lang/de.toml
++++ b/apps/tracedraw/lang/de.toml
+@@ -9600,2 +9600,10 @@ tracecut.optimize = "Schneidreihenfolge planen" # mt
+ tracecut.optimize_desc = "Schneidet als Nächstes den nächstgelegenen Umriss, ab der Ecke des Auftrags, statt in Stapelreihenfolge; die Zeichnung bleibt." # mt
++tracecut.by_color = "Farbe für Farbe schneiden" # mt
++tracecut.by_color_desc = "Jede Farbe der Auswahl ist ein eigener Auftrag, nacheinander auf der eigenen Folie geschnitten; jeder Auftrag liegt dort, wo seine Objekte in der Zeichnung liegen, damit die Farben passen." # mt
++tracecut.color_marks = "Passermarken in jeder Farbe" # mt
++tracecut.color_marks_desc = "Dieselben Passermarken um die ganze Auswahl werden mit jeder Farbe geschnitten, um die Farben beim Aufbringen auszurichten." # mt
++tracecut.color_now = "Zu schneidende Farbe" # mt
++tracecut.no_colors = "Keine Farben zum Schneiden in der Auswahl" # mt
++tracecut.color_objects = "{n} Objekte" # mt
++tracecut.color_of = "Farbe {n} von {of}:" # mt
+ tracecut.destination = "Senden an" # mt
+diff --git a/apps/tracedraw/lang/en.toml b/apps/tracedraw/lang/en.toml
+index 2bde64a..d5e7046 100644
+--- a/apps/tracedraw/lang/en.toml
++++ b/apps/tracedraw/lang/en.toml
+@@ -9610,2 +9610,10 @@ tracecut.optimize = "Plan the cut order"
+ tracecut.optimize_desc = "Cut the nearest outline next, from the job's corner, instead of the stacking order; the drawing does not change."
++tracecut.by_color = "Cut color by color"
++tracecut.by_color_desc = "Each color of the selection is a job of its own, cut one after another on its own vinyl; every job is placed where its objects are in the drawing, so the colors line up."
++tracecut.color_marks = "Registration marks in every color"
++tracecut.color_marks_desc = "The same registration marks round the whole selection are cut with every color, to line the colors up when they are applied."
++tracecut.color_now = "Color to cut"
++tracecut.no_colors = "No colors to cut in the selection"
++tracecut.color_objects = "{n} objects"
++tracecut.color_of = "Color {n} of {of}:"
+ tracecut.destination = "Send to"
+diff --git a/apps/tracedraw/lang/eo.toml b/apps/tracedraw/lang/eo.toml
+index 6a804ad..40761b5 100644
+--- a/apps/tracedraw/lang/eo.toml
++++ b/apps/tracedraw/lang/eo.toml
+@@ -9626,2 +9626,10 @@ tracecut.optimize = "Plani la tranĉordon" # mt
+ tracecut.optimize_desc = "Sekve tranĉas la plej proksiman konturon, ekde la laborangulo, anstataŭ laŭ la stakordo; la desegnaĵo ne ŝanĝiĝas." # mt
++tracecut.by_color = "Tranĉi koloron post koloro" # mt
++tracecut.by_color_desc = "Ĉiu koloro de la elekto estas propra laboro, tranĉata unu post la alia sur sia propra vinilo; ĉiu laboro estas metita kie ĝiaj objektoj estas en la desegno, por ke la koloroj kongruu." # mt
++tracecut.color_marks = "Registraj markoj en ĉiu koloro" # mt
++tracecut.color_marks_desc = "La samaj registraj markoj ĉirkaŭ la tuta elekto estas tranĉataj kun ĉiu koloro, por vicigi la kolorojn dum aplikado." # mt
++tracecut.color_now = "Tranĉota koloro" # mt
++tracecut.no_colors = "Neniuj koloroj por tranĉi en la elekto" # mt
++tracecut.color_objects = "{n} objektoj" # mt
++tracecut.color_of = "Koloro {n} el {of}:" # mt
+ tracecut.destination = "Sendi al" # mt
+diff --git a/apps/tracedraw/lang/es.toml b/apps/tracedraw/lang/es.toml
+index eff8066..1bcfbca 100644
+--- a/apps/tracedraw/lang/es.toml
++++ b/apps/tracedraw/lang/es.toml
+@@ -9600,2 +9600,10 @@ tracecut.optimize = "Planificar el orden de corte" # mt
+ tracecut.optimize_desc = "Corta el contorno más cercano a continuación, desde la esquina del trabajo, en lugar del orden de apilado; el dibujo no cambia." # mt
++tracecut.by_color = "Cortar color por color" # mt
++tracecut.by_color_desc = "Cada color de la selección es un trabajo propio, cortado uno tras otro en su propio vinilo; cada trabajo se sitúa donde están sus objetos en el dibujo, para que los colores coincidan." # mt
++tracecut.color_marks = "Marcas de registro en cada color" # mt
++tracecut.color_marks_desc = "Las mismas marcas de registro alrededor de toda la selección se cortan con cada color, para alinear los colores al aplicarlos." # mt
++tracecut.color_now = "Color a cortar" # mt
++tracecut.no_colors = "No hay colores para cortar en la selección" # mt
++tracecut.color_objects = "{n} objetos" # mt
++tracecut.color_of = "Color {n} de {of}:" # mt
+ tracecut.destination = "Enviar a" # mt
+diff --git a/apps/tracedraw/lang/fr.toml b/apps/tracedraw/lang/fr.toml
+index efaae34..38b88de 100644
+--- a/apps/tracedraw/lang/fr.toml
++++ b/apps/tracedraw/lang/fr.toml
+@@ -9600,2 +9600,10 @@ tracecut.optimize = "Planifier l'ordre de découpe" # mt
+ tracecut.optimize_desc = "Découpe le contour le plus proche ensuite, depuis le coin du travail, au lieu de l'ordre d'empilement ; le dessin ne change pas." # mt
++tracecut.by_color = "Découper couleur par couleur" # mt
++tracecut.by_color_desc = "Chaque couleur de la sélection est une tâche à part, découpée l'une après l'autre sur son propre vinyle ; chaque tâche est placée là où sont ses objets dans le dessin, pour que les couleurs se superposent." # mt
++tracecut.color_marks = "Repères de calage dans chaque couleur" # mt
++tracecut.color_marks_desc = "Les mêmes repères de calage autour de toute la sélection sont découpés avec chaque couleur, pour aligner les couleurs à la pose." # mt
++tracecut.color_now = "Couleur à découper" # mt
++tracecut.no_colors = "Aucune couleur à découper dans la sélection" # mt
++tracecut.color_objects = "{n} objets" # mt
++tracecut.color_of = "Couleur {n} sur {of} :" # mt
+ tracecut.destination = "Envoyer vers" # mt
+diff --git a/apps/tracedraw/lang/hi.toml b/apps/tracedraw/lang/hi.toml
+index fec9e12..b57414f 100644
+--- a/apps/tracedraw/lang/hi.toml
++++ b/apps/tracedraw/lang/hi.toml
+@@ -9600,2 +9600,10 @@ tracecut.optimize = "कट क्रम नियोजित करें" # m
+ tracecut.optimize_desc = "स्टैकिंग क्रम के बजाय काम के कोने से निकटतम रूपरेखा अगली काटें; ड्रॉइंग नहीं बदलती।" # mt
++tracecut.by_color = "रंग-दर-रंग काटें" # mt
++tracecut.by_color_desc = "चयन का हर रंग अपना अलग काम है, जो अपनी विनाइल पर एक के बाद एक काटा जाता है; हर काम वहीं रखा जाता है जहाँ उसकी वस्तुएँ ड्रॉइंग में हैं, ताकि रंग मेल खाएँ।" # mt
++tracecut.color_marks = "हर रंग में रजिस्ट्रेशन मार्क" # mt
++tracecut.color_marks_desc = "पूरे चयन के चारों ओर वही रजिस्ट्रेशन मार्क हर रंग के साथ काटे जाते हैं, ताकि लगाते समय रंग मिलाए जा सकें।" # mt
++tracecut.color_now = "काटने का रंग" # mt
++tracecut.no_colors = "चयन में काटने के लिए कोई रंग नहीं" # mt
++tracecut.color_objects = "{n} वस्तुएँ" # mt
++tracecut.color_of = "रंग {n} / {of}:" # mt
+ tracecut.destination = "भेजें" # mt
+diff --git a/apps/tracedraw/lang/id.toml b/apps/tracedraw/lang/id.toml
+index 969760d..d32266e 100644
+--- a/apps/tracedraw/lang/id.toml
++++ b/apps/tracedraw/lang/id.toml
+@@ -9600,2 +9600,10 @@ tracecut.optimize = "Rencanakan urutan potong" # mt
+ tracecut.optimize_desc = "Memotong garis terdekat berikutnya dari sudut pekerjaan, bukan urutan tumpukan; gambar tidak berubah." # mt
++tracecut.by_color = "Potong warna demi warna" # mt
++tracecut.by_color_desc = "Setiap warna pilihan adalah pekerjaan tersendiri, dipotong satu demi satu pada vinilnya sendiri; setiap pekerjaan ditempatkan di posisi objeknya dalam gambar, agar warna-warnanya pas." # mt
++tracecut.color_marks = "Tanda registrasi di setiap warna" # mt
++tracecut.color_marks_desc = "Tanda registrasi yang sama di sekeliling seluruh pilihan dipotong bersama setiap warna, untuk menyejajarkan warna saat ditempel." # mt
++tracecut.color_now = "Warna yang dipotong" # mt
++tracecut.no_colors = "Tidak ada warna untuk dipotong dalam pilihan" # mt
++tracecut.color_objects = "{n} objek" # mt
++tracecut.color_of = "Warna {n} dari {of}:" # mt
+ tracecut.destination = "Kirim ke" # mt
+diff --git a/apps/tracedraw/lang/it.toml b/apps/tracedraw/lang/it.toml
+index 7ec5f29..fdb7b5f 100644
+--- a/apps/tracedraw/lang/it.toml
++++ b/apps/tracedraw/lang/it.toml
+@@ -9600,2 +9600,10 @@ tracecut.optimize = "Pianifica l'ordine di taglio" # mt
+ tracecut.optimize_desc = "Taglia il contorno più vicino come successivo, dall'angolo del lavoro, invece dell'ordine di sovrapposizione; il disegno non cambia." # mt
++tracecut.by_color = "Taglia colore per colore" # mt
++tracecut.by_color_desc = "Ogni colore della selezione è un lavoro a sé, tagliato uno dopo l'altro sul proprio vinile; ogni lavoro è posto dove sono i suoi oggetti nel disegno, così i colori combaciano." # mt
++tracecut.color_marks = "Crocini di registro in ogni colore" # mt
++tracecut.color_marks_desc = "Gli stessi crocini di registro attorno all'intera selezione vengono tagliati con ogni colore, per allineare i colori in applicazione." # mt
++tracecut.color_now = "Colore da tagliare" # mt
++tracecut.no_colors = "Nessun colore da tagliare nella selezione" # mt
++tracecut.color_objects = "{n} oggetti" # mt
++tracecut.color_of = "Colore {n} di {of}:" # mt
+ tracecut.destination = "Invia a" # mt
+diff --git a/apps/tracedraw/lang/ja.toml b/apps/tracedraw/lang/ja.toml
+index cbc2f59..28d78ec 100644
+--- a/apps/tracedraw/lang/ja.toml
++++ b/apps/tracedraw/lang/ja.toml
+@@ -9600,2 +9600,10 @@ tracecut.optimize = "カット順を計画" # mt
+ tracecut.optimize_desc = "重なり順ではなく、ジョブの角から近い輪郭を次々にカットします。図面は変わりません。" # mt
++tracecut.by_color = "色ごとにカット" # mt
++tracecut.by_color_desc = "選択範囲の色ごとに別のジョブとし、それぞれのシートで順にカットします。各ジョブは図面上のオブジェクトの位置に置かれるため、色がずれません。" # mt
++tracecut.color_marks = "各色にトンボを入れる" # mt
++tracecut.color_marks_desc = "選択範囲全体を囲む同じトンボを各色と一緒にカットし、貼り付け時に色を合わせられるようにします。" # mt
++tracecut.color_now = "カットする色" # mt
++tracecut.no_colors = "選択範囲にカットする色がありません" # mt
++tracecut.color_objects = "{n} 個のオブジェクト" # mt
++tracecut.color_of = "色 {n}/{of}:" # mt
+ tracecut.destination = "送信先" # mt
+diff --git a/apps/tracedraw/lang/lo.toml b/apps/tracedraw/lang/lo.toml
+index 903ba05..0bdf0f5 100644
+--- a/apps/tracedraw/lang/lo.toml
++++ b/apps/tracedraw/lang/lo.toml
+@@ -9610,2 +9610,10 @@ tracecut.optimize = "ວາງແຜນລຳດັບການຕັດ"
+ tracecut.optimize_desc = "ຕັດເສັ້ນຂອບທີ່ໃກ້ທີ່ສຸດຖັດໄປ ໂດຍເລີ່ມຈາກມຸມຂອງວຽກ ແທນທີ່ຈະຕັດຕາມລຳດັບຊັ້ນ; ຮູບແຕ້ມຈະບໍ່ມີການປ່ຽນແປງ."
++tracecut.by_color = "ຕັດເທື່ອລະສີ" # mt
++tracecut.by_color_desc = "ແຕ່ລະສີຂອງສິ່ງທີ່ເລືອກເປັນວຽກແຍກ ຕັດຕໍ່ກັນໄປເທິງແຜ່ນຂອງມັນເອງ; ແຕ່ລະວຽກຖືກວາງຢູ່ບ່ອນທີ່ວັດຖຸຂອງມັນຢູ່ໃນແບບ ເພື່ອໃຫ້ສີກົງກັນ." # mt
++tracecut.color_marks = "ເຄື່ອງໝາຍຈັດຕຳແໜ່ງໃນທຸກສີ" # mt
++tracecut.color_marks_desc = "ເຄື່ອງໝາຍຈັດຕຳແໜ່ງດຽວກັນອ້ອມສິ່ງທີ່ເລືອກທັງໝົດຈະຖືກຕັດພ້ອມທຸກສີ ເພື່ອຈັດສີໃຫ້ກົງກັນເວລາຕິດ." # mt
++tracecut.color_now = "ສີທີ່ຈະຕັດ" # mt
++tracecut.no_colors = "ບໍ່ມີສີໃຫ້ຕັດໃນສິ່ງທີ່ເລືອກ" # mt
++tracecut.color_objects = "{n} ວັດຖຸ" # mt
++tracecut.color_of = "ສີ {n} ຈາກ {of}:" # mt
+ tracecut.destination = "ສົ່ງໄປຫາ"
+diff --git a/apps/tracedraw/lang/nl.toml b/apps/tracedraw/lang/nl.toml
+index 3c92512..53eb397 100644
+--- a/apps/tracedraw/lang/nl.toml
++++ b/apps/tracedraw/lang/nl.toml
+@@ -9600,2 +9600,10 @@ tracecut.optimize = "Snijvolgorde plannen" # mt
+ tracecut.optimize_desc = "Snijdt de dichtstbijzijnde contour als volgende, vanaf de hoek van de opdracht, in plaats van de stapelvolgorde; de tekening blijft." # mt
++tracecut.by_color = "Kleur voor kleur snijden" # mt
++tracecut.by_color_desc = "Elke kleur van de selectie is een eigen taak, na elkaar gesneden op een eigen folie; elke taak staat waar de objecten in de tekening staan, zodat de kleuren passen." # mt
++tracecut.color_marks = "Paskruizen in elke kleur" # mt
++tracecut.color_marks_desc = "Dezelfde paskruizen rond de hele selectie worden met elke kleur gesneden, om de kleuren bij het aanbrengen uit te lijnen." # mt
++tracecut.color_now = "Te snijden kleur" # mt
++tracecut.no_colors = "Geen kleuren om te snijden in de selectie" # mt
++tracecut.color_objects = "{n} objecten" # mt
++tracecut.color_of = "Kleur {n} van {of}:" # mt
+ tracecut.destination = "Verzenden naar" # mt
+diff --git a/apps/tracedraw/lang/pl.toml b/apps/tracedraw/lang/pl.toml
+index 595eed0..2995a3a 100644
+--- a/apps/tracedraw/lang/pl.toml
++++ b/apps/tracedraw/lang/pl.toml
+@@ -9600,2 +9600,10 @@ tracecut.optimize = "Planuj kolejność cięcia" # mt
+ tracecut.optimize_desc = "Tnie jako następny najbliższy kontur, od rogu pracy, zamiast kolejności ułożenia; rysunek się nie zmienia." # mt
++tracecut.by_color = "Tnij kolor po kolorze" # mt
++tracecut.by_color_desc = "Każdy kolor zaznaczenia to osobne zadanie, cięte jedno po drugim na własnej folii; każde zadanie leży tam, gdzie jego obiekty na rysunku, więc kolory się pokrywają." # mt
++tracecut.color_marks = "Znaczniki pasowania w każdym kolorze" # mt
++tracecut.color_marks_desc = "Te same znaczniki pasowania wokół całego zaznaczenia są cięte z każdym kolorem, by wyrównać kolory przy aplikacji." # mt
++tracecut.color_now = "Kolor do cięcia" # mt
++tracecut.no_colors = "Brak kolorów do cięcia w zaznaczeniu" # mt
++tracecut.color_objects = "{n} obiektów" # mt
++tracecut.color_of = "Kolor {n} z {of}:" # mt
+ tracecut.destination = "Wyślij do" # mt
+diff --git a/apps/tracedraw/lang/pt-BR.toml b/apps/tracedraw/lang/pt-BR.toml
+index 371dbae..fba9926 100644
+--- a/apps/tracedraw/lang/pt-BR.toml
++++ b/apps/tracedraw/lang/pt-BR.toml
+@@ -9600,2 +9600,10 @@ tracecut.optimize = "Planejar a ordem de corte" # mt
+ tracecut.optimize_desc = "Corta o contorno mais próximo em seguida, a partir do canto do trabalho, em vez da ordem de empilhamento; o desenho não muda." # mt
++tracecut.by_color = "Cortar cor por cor" # mt
++tracecut.by_color_desc = "Cada cor da seleção é um trabalho próprio, cortado um após o outro no seu próprio vinil; cada trabalho fica onde seus objetos estão no desenho, para que as cores se alinhem." # mt
++tracecut.color_marks = "Marcas de registro em cada cor" # mt
++tracecut.color_marks_desc = "As mesmas marcas de registro em volta de toda a seleção são cortadas com cada cor, para alinhar as cores na aplicação." # mt
++tracecut.color_now = "Cor a cortar" # mt
++tracecut.no_colors = "Nenhuma cor para cortar na seleção" # mt
++tracecut.color_objects = "{n} objetos" # mt
++tracecut.color_of = "Cor {n} de {of}:" # mt
+ tracecut.destination = "Enviar para" # mt
+diff --git a/apps/tracedraw/lang/ru.toml b/apps/tracedraw/lang/ru.toml
+index b3470b6..942a5d1 100644
+--- a/apps/tracedraw/lang/ru.toml
++++ b/apps/tracedraw/lang/ru.toml
+@@ -9600,2 +9600,10 @@ tracecut.optimize = "Планировать порядок резки" # mt
+ tracecut.optimize_desc = "Режет ближайший контур следующим, от угла работы, а не в порядке наложения; рисунок не меняется." # mt
++tracecut.by_color = "Резать цвет за цветом" # mt
++tracecut.by_color_desc = "Каждый цвет выделения — отдельное задание, вырезаемое одно за другим на своей плёнке; каждое задание стоит там, где его объекты на рисунке, чтобы цвета совпали." # mt
++tracecut.color_marks = "Метки совмещения в каждом цвете" # mt
++tracecut.color_marks_desc = "Одни и те же метки совмещения вокруг всего выделения вырезаются с каждым цветом, чтобы совместить цвета при нанесении." # mt
++tracecut.color_now = "Цвет для резки" # mt
++tracecut.no_colors = "В выделении нет цветов для резки" # mt
++tracecut.color_objects = "Объектов: {n}" # mt
++tracecut.color_of = "Цвет {n} из {of}:" # mt
+ tracecut.destination = "Куда" # mt
+diff --git a/apps/tracedraw/lang/tr.toml b/apps/tracedraw/lang/tr.toml
+index 391d797..4ad9ae2 100644
+--- a/apps/tracedraw/lang/tr.toml
++++ b/apps/tracedraw/lang/tr.toml
+@@ -9600,2 +9600,10 @@ tracecut.optimize = "Kesim sırasını planla" # mt
+ tracecut.optimize_desc = "Yığın sırası yerine, işin köşesinden başlayıp en yakın dış çizgiyi keser; çizim değişmez." # mt
++tracecut.by_color = "Renk renk kes" # mt
++tracecut.by_color_desc = "Seçimin her rengi ayrı bir iştir, kendi vinilinde birbiri ardına kesilir; her iş, nesnelerinin çizimdeki yerine konur, böylece renkler denk gelir." # mt
++tracecut.color_marks = "Her renkte kayıt işaretleri" # mt
++tracecut.color_marks_desc = "Tüm seçimin çevresindeki aynı kayıt işaretleri her renkle kesilir, renkler uygulanırken hizalansın diye." # mt
++tracecut.color_now = "Kesilecek renk" # mt
++tracecut.no_colors = "Seçimde kesilecek renk yok" # mt
++tracecut.color_objects = "{n} nesne" # mt
++tracecut.color_of = "Renk {n} / {of}:" # mt
+ tracecut.destination = "Gönder" # mt
+diff --git a/apps/tracedraw/lang/uk.toml b/apps/tracedraw/lang/uk.toml
+index c3502da..d5ea0f9 100644
+--- a/apps/tracedraw/lang/uk.toml
++++ b/apps/tracedraw/lang/uk.toml
+@@ -8604,2 +8604,10 @@ tracecut.optimize = "Plan the cut order" # review
+ tracecut.optimize_desc = "Cut the nearest outline next, from the job's corner, instead of the stacking order; the drawing does not change." # review
++tracecut.by_color = "Cut color by color" # review
++tracecut.by_color_desc = "Each color of the selection is a job of its own, cut one after another on its own vinyl; every job is placed where its objects are in the drawing, so the colors line up." # review
++tracecut.color_marks = "Registration marks in every color" # review
++tracecut.color_marks_desc = "The same registration marks round the whole selection are cut with every color, to line the colors up when they are applied." # review
++tracecut.color_now = "Color to cut" # review
++tracecut.no_colors = "No colors to cut in the selection" # review
++tracecut.color_objects = "{n} objects" # review
++tracecut.color_of = "Color {n} of {of}:" # review
+ tracecut.destination = "Надіслати до" # mt
+diff --git a/apps/tracedraw/lang/vi.toml b/apps/tracedraw/lang/vi.toml
+index 5fc7815..f3d8f54 100644
+--- a/apps/tracedraw/lang/vi.toml
++++ b/apps/tracedraw/lang/vi.toml
+@@ -9665,2 +9665,10 @@ tracecut.optimize = "Lập kế hoạch thứ tự cắt"
+ tracecut.optimize_desc = "Cắt đường viền gần nhất tiếp theo, từ góc công việc, thay vì theo thứ tự xếp chồng; hình vẽ không thay đổi."
++tracecut.by_color = "Cắt từng màu" # mt
++tracecut.by_color_desc = "Mỗi màu của vùng chọn là một công việc riêng, cắt lần lượt trên decal riêng; mỗi công việc được đặt đúng chỗ các đối tượng của nó trong bản vẽ, để các màu khớp nhau." # mt
++tracecut.color_marks = "Dấu canh chỉnh ở mọi màu" # mt
++tracecut.color_marks_desc = "Cùng các dấu canh chỉnh quanh toàn bộ vùng chọn được cắt với mọi màu, để canh các màu khi dán." # mt
++tracecut.color_now = "Màu cần cắt" # mt
++tracecut.no_colors = "Không có màu nào để cắt trong vùng chọn" # mt
++tracecut.color_objects = "{n} đối tượng" # mt
++tracecut.color_of = "Màu {n} / {of}:" # mt
+ tracecut.destination = "Gửi tới"
+diff --git a/apps/tracedraw/lang/zh-CN.toml b/apps/tracedraw/lang/zh-CN.toml
+index b355bdd..71d2b13 100644
+--- a/apps/tracedraw/lang/zh-CN.toml
++++ b/apps/tracedraw/lang/zh-CN.toml
+@@ -9600,2 +9600,10 @@ tracecut.optimize = "规划切割顺序" # mt
+ tracecut.optimize_desc = "从作业角开始，依次切割最近的轮廓，而不是按叠放顺序；绘图不变。" # mt
++tracecut.by_color = "逐色切割" # mt
++tracecut.by_color_desc = "所选内容的每种颜色单独成为一个任务，依次在各自的刻字膜上切割；每个任务都放在其对象在图中的位置，使各颜色对齐。" # mt
++tracecut.color_marks = "每种颜色都切对位标记" # mt
++tracecut.color_marks_desc = "围绕整个所选内容的同一组对位标记会随每种颜色一起切割，便于贴膜时对齐颜色。" # mt
++tracecut.color_now = "要切割的颜色" # mt
++tracecut.no_colors = "所选内容中没有可切割的颜色" # mt
++tracecut.color_objects = "{n} 个对象" # mt
++tracecut.color_of = "颜色 {n}/{of}：" # mt
+ tracecut.destination = "发送到" # mt
+diff --git a/apps/tracedraw/lang/zh-TW.toml b/apps/tracedraw/lang/zh-TW.toml
+index df939f9..99dc56a 100644
+--- a/apps/tracedraw/lang/zh-TW.toml
++++ b/apps/tracedraw/lang/zh-TW.toml
+@@ -9600,2 +9600,10 @@ tracecut.optimize = "規劃切割順序" # mt
+ tracecut.optimize_desc = "從作業角開始，依次切割最近的外框，而不是依堆疊順序；繪圖不變。" # mt
++tracecut.by_color = "逐色切割" # mt
++tracecut.by_color_desc = "所選內容的每種顏色各為一個工作，依序在各自的割字膜上切割；每個工作都放在其物件於圖中的位置，使各顏色對齊。" # mt
++tracecut.color_marks = "每種顏色都切對位標記" # mt
++tracecut.color_marks_desc = "圍繞整個所選內容的同一組對位標記會隨每種顏色一起切割，方便貼膜時對齊顏色。" # mt
++tracecut.color_now = "要切割的顏色" # mt
++tracecut.no_colors = "所選內容中沒有可切割的顏色" # mt
++tracecut.color_objects = "{n} 個物件" # mt
++tracecut.color_of = "顏色 {n}/{of}：" # mt
+ tracecut.destination = "傳送到" # mt
+diff --git a/docs/i18n/uk-review.tsv b/docs/i18n/uk-review.tsv
+index 97c0021..0d7f01f 100644
+--- a/docs/i18n/uk-review.tsv
++++ b/docs/i18n/uk-review.tsv
+@@ -4523 +4523,9 @@ tracecut.printers_none	No printers found		TraceCut manufacturing workflow; verif
+ tracecut.no_printer	Choose the cutter's printer first.		TraceCut manufacturing workflow; verify fabrication terminology and units.	apps/tracedraw/src/tracecut_send.rs; apps/tracedraw/src/ui/tracecut_cut.rs; apps/tracedraw/lang/en.toml:9625	tracecut.destination: Send to	Pending contextual translation; English retained.
++tracecut.by_color	Cut color by color		TraceCut manufacturing workflow; verify fabrication terminology and units.	apps/tracedraw/src/tracecut_cut.rs; apps/tracedraw/src/ui/tracecut_cut.rs; apps/tracedraw/lang/en.toml:9611	tracecut.optimize: Plan the cut order	Pending contextual translation; English retained.
++tracecut.by_color_desc	Each color of the selection is a job of its own, cut one after another on its own vinyl; every job is placed where its objects are in the drawing, so the colors line up.		TraceCut manufacturing workflow; verify fabrication terminology and units.	apps/tracedraw/src/tracecut_cut.rs; apps/tracedraw/src/ui/tracecut_cut.rs; apps/tracedraw/lang/en.toml:9612	tracecut.optimize: Plan the cut order	Pending contextual translation; English retained.
++tracecut.color_marks	Registration marks in every color		TraceCut manufacturing workflow; verify fabrication terminology and units.	apps/tracedraw/src/tracecut_cut.rs; apps/tracedraw/src/ui/tracecut_cut.rs; apps/tracedraw/lang/en.toml:9613	tracecut.optimize: Plan the cut order	Pending contextual translation; English retained.
++tracecut.color_marks_desc	The same registration marks round the whole selection are cut with every color, to line the colors up when they are applied.		TraceCut manufacturing workflow; verify fabrication terminology and units.	apps/tracedraw/src/tracecut_cut.rs; apps/tracedraw/src/ui/tracecut_cut.rs; apps/tracedraw/lang/en.toml:9614	tracecut.optimize: Plan the cut order	Pending contextual translation; English retained.
++tracecut.color_now	Color to cut		TraceCut manufacturing workflow; verify fabrication terminology and units.	apps/tracedraw/src/tracecut_cut.rs; apps/tracedraw/src/ui/tracecut_cut.rs; apps/tracedraw/lang/en.toml:9615	tracecut.optimize: Plan the cut order	Pending contextual translation; English retained.
++tracecut.no_colors	No colors to cut in the selection		TraceCut manufacturing workflow; verify fabrication terminology and units.	apps/tracedraw/src/tracecut_cut.rs; apps/tracedraw/src/ui/tracecut_cut.rs; apps/tracedraw/lang/en.toml:9616	tracecut.optimize: Plan the cut order	Pending contextual translation; English retained.
++tracecut.color_objects	{n} objects		TraceCut manufacturing workflow; verify fabrication terminology and units.	apps/tracedraw/src/tracecut_cut.rs; apps/tracedraw/src/ui/tracecut_cut.rs; apps/tracedraw/lang/en.toml:9617	tracecut.optimize: Plan the cut order	Pending contextual translation; English retained.
++tracecut.color_of	Color {n} of {of}:		TraceCut manufacturing workflow; verify fabrication terminology and units.	apps/tracedraw/src/tracecut_cut.rs; apps/tracedraw/src/ui/tracecut_cut.rs; apps/tracedraw/lang/en.toml:9618	tracecut.optimize: Plan the cut order	Pending contextual translation; English retained.
