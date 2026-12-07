@@ -1,0 +1,486 @@
+diff --git a/apps/tracedraw/src/tracecut.rs b/apps/tracedraw/src/tracecut.rs
+index cbb9f1d..09e7d85 100644
+--- a/apps/tracedraw/src/tracecut.rs
++++ b/apps/tracedraw/src/tracecut.rs
+@@ -605,4 +605,9 @@ pub struct TraceCutState {
+     pub laser_keys: Vec<(String, [u8; 3])>,
+     pub laser_keys_of: Option<(u64, tracedraw_tracecut::laser::GroupBy, Vec<ShapeId>)>,
++    /// Plotter Output cutting colour by colour: the selection's colours
++    /// and how many objects each has, and the drawing revision and
++    /// targets they were found on.
++    pub cut_colors: Vec<([u8; 3], usize)>,
++    pub cut_colors_of: Option<(u64, Vec<ShapeId>)>,
+ }
+ 
+diff --git a/apps/tracedraw/src/tracecut_cut.rs b/apps/tracedraw/src/tracecut_cut.rs
+index 12d27f4..f87fd2b 100644
+--- a/apps/tracedraw/src/tracecut_cut.rs
++++ b/apps/tracedraw/src/tracecut_cut.rs
+@@ -49,4 +49,14 @@ pub struct PlotterSettings {
+     /// The side of the test cut's square (mm).
+     pub test_size: f64,
++    /// Cut one colour at a time (one vinyl after another), each job
++    /// placed as in the drawing so the colours line up.
++    pub by_color: bool,
++    /// Registration marks round the whole selection cut with every
++    /// colour, to line the colours up when they are applied.
++    pub color_marks: bool,
++    /// The colour cut now, by its place among the selection's colours
++    /// (kept for the session only).
++    #[serde(skip)]
++    pub color: usize,
+ }
+ 
+@@ -63,4 +73,7 @@ impl Default for PlotterSettings {
+             host: String::new(),
+             test_size: 20.0,
++            by_color: false,
++            color_marks: true,
++            color: 0,
+         }
+     }
+@@ -283,6 +296,14 @@ pub struct Job {
+     pub cuts: Vec<BezPath>,
+     pub moves: Vec<(Point, Point)>,
++    /// Cut colour by colour: the colour cut now (its place) and how many
++    /// the selection has.
++    pub color: Option<(usize, usize)>,
+ }
+ 
++/// The colours of objects cut colour by colour, by what shows on screen
++/// (8 bits a channel): each colour once, in stacking order, with the
++/// outlines of its objects.
++pub type CutColors = Vec<([u8; 3], Vec<Vec<BezPath>>)>;
++
+ /// The inverse of `t`, when it has one.
+ fn invert(t: Affine) -> Option<Affine> {
+@@ -397,7 +418,12 @@ impl App {
+     pub fn tracecut_job(&self, s: &PlotterSettings) -> Job {
+         let ids = self.tracecut_targets();
+-        let outlines = self.tracecut_outlines(&ids);
++        let (outlines, area, color) = if s.by_color {
++            self.tracecut_color_job(s)
++        } else {
++            (self.tracecut_outlines(&ids), None, None)
++        };
+         let all: Vec<BezPath> = outlines.iter().flatten().cloned().collect();
+-        let corner = bounds_of(&all)
++        let corner = area
++            .or_else(|| bounds_of(&all))
+             .map(|b| Point::new(b.x0, b.y0))
+             .unwrap_or(Point::ZERO);
+@@ -427,7 +453,80 @@ impl App {
+             all.iter().flat_map(split_subpaths).collect()
+         };
+-        let plot = hpgl::plot(&cuts, &s.profile);
++        let plot = hpgl::plot_in(&cuts, &s.profile, area);
+         let moves = moves_between(&cuts, corner);
+-        Job { plot, cuts, moves }
++        Job {
++            plot,
++            cuts,
++            moves,
++            color,
++        }
++    }
++
++    /// The selection's objects by colour (fill, else outline; each of a
++    /// group's members by its own), for cutting colour by colour.
++    pub fn tracecut_colors(&self) -> CutColors {
++        fn walk(app: &App, s: &Shape, out: &mut CutColors) {
++            if let ShapeKind::Group { children } = &s.kind {
++                for c in children {
++                    walk(app, c, out);
++                }
++                return;
++            }
++            let Some(on_page) = app.doc().shape_on_page(s.id) else {
++                return;
++            };
++            let paths = tracedraw_tracecut::outlines(&on_page);
++            if paths.is_empty() {
++                return;
++            }
++            let key = object_color(s).to_rgb8();
++            match out.iter_mut().find(|(k, _)| *k == key) {
++                Some((_, list)) => list.push(paths),
++                None => out.push((key, vec![paths])),
++            }
++        }
++        let doc = self.doc();
++        let mut out = CutColors::new();
++        for id in self.tracecut_targets() {
++            if let Some(s) = doc.find_shape(id) {
++                walk(self, s, &mut out);
++            }
++        }
++        out
++    }
++
++    /// One colour of the selection as a job: its outlines (the shared
++    /// registration marks first, when asked for), the area all colours
++    /// are placed in, and which colour of how many it is.
++    #[allow(clippy::type_complexity)]
++    fn tracecut_color_job(
++        &self,
++        s: &PlotterSettings,
++    ) -> (Vec<Vec<BezPath>>, Option<Rect>, Option<(usize, usize)>) {
++        let colors = self.tracecut_colors();
++        let all: Vec<BezPath> = colors
++            .iter()
++            .flat_map(|(_, o)| o.iter().flatten())
++            .cloned()
++            .collect();
++        let Some(bounds) = bounds_of(&all) else {
++            return (Vec::new(), None, None);
++        };
++        let marks = if s.color_marks {
++            marks::registration_marks(bounds, &RegSpec::default())
++        } else {
++            Vec::new()
++        };
++        let area = bounds_of(&marks).map_or(bounds, |m| m.union(bounds));
++        let n = colors.len();
++        let at = s.color.min(n.saturating_sub(1));
++        let mut outlines = Vec::new();
++        if !marks.is_empty() {
++            outlines.push(marks);
++        }
++        if let Some((_, list)) = colors.into_iter().nth(at) {
++            outlines.extend(list);
++        }
++        (outlines, Some(area), Some((at, n)))
+     }
+ 
+@@ -660,5 +759,14 @@ impl App {
+             return tr("tracecut.nothing_to_cut");
+         }
+-        trf(
++        let colour = job
++            .color
++            .map(|(at, n)| {
++                trf(
++                    "tracecut.color_of",
++                    &[("n", &(at + 1).to_string()), ("of", &n.to_string())],
++                ) + " "
++            })
++            .unwrap_or_default();
++        colour + &trf(
+             "tracecut.job_summary",
+             &[
+@@ -1610,4 +1718,89 @@ mod tests {
+     }
+ 
++    fn fill(app: &mut App, id: ShapeId, r: f32, g: f32, b: f32) {
++        app.engine
++            .run(&Command::SetFill {
++                shapes: vec![id],
++                fill: Fill::Solid(Color::Rgb { r, g, b }),
++            })
++            .expect("fill");
++    }
++
++    /// Colour by colour: a group's members go by their own colour, each
++    /// colour is a job of its own placed in the same area, and the
++    /// registration marks are cut with every colour.
++    #[test]
++    fn colours_are_cut_one_at_a_time_in_one_place_with_shared_marks() {
++        let mut app = App::headless();
++        let a = rect(&mut app, 0.0, 0.0, 10.0, 10.0);
++        let b = rect(&mut app, 50.0, 0.0, 10.0, 10.0);
++        let c = rect(&mut app, 20.0, 40.0, 10.0, 10.0);
++        fill(&mut app, a, 1.0, 0.0, 0.0);
++        fill(&mut app, b, 0.0, 0.0, 1.0);
++        fill(&mut app, c, 1.0, 0.0, 0.0);
++        app.select(vec![a, b]);
++        app.group_selection();
++        let g = app.selection[0];
++        app.select(vec![g, c]);
++        let colors = app.tracecut_colors();
++        assert_eq!(colors.len(), 2);
++        assert_eq!(colors[0].0, [255, 0, 0]);
++        assert_eq!(colors[0].1.len(), 2);
++        assert_eq!(colors[1].0, [0, 0, 255]);
++        assert_eq!(colors[1].1.len(), 1);
++
++        let mut s = PlotterSettings {
++            profile: Profile {
++                knife_offset: 0.0,
++                overcut: 0.0,
++                ..Default::default()
++            },
++            by_color: true,
++            color_marks: false,
++            ..Default::default()
++        };
++        let red = app.tracecut_job(&s);
++        assert_eq!(red.color, Some((0, 2)));
++        assert_eq!(red.plot.outlines, 2);
++        s.color = 1;
++        let blue = app.tracecut_job(&s);
++        assert_eq!(blue.color, Some((1, 2)));
++        assert_eq!(blue.plot.outlines, 1);
++        // Both are laid out in the whole selection's box, so the blue
++        // square is cut 50 mm in, where it is in the drawing.
++        for job in [&red, &blue] {
++            assert!((job.plot.width - 60.0).abs() < 1e-6, "{}", job.plot.width);
++            assert!((job.plot.height - 50.0).abs() < 1e-6, "{}", job.plot.height);
++        }
++        assert!(blue.plot.text.contains("2000,"), "{}", blue.plot.text);
++        // A colour past the last is the last.
++        s.color = 9;
++        assert_eq!(app.tracecut_job(&s).color, Some((1, 2)));
++        assert!(app
++            .tracecut_job_summary(&blue)
++            .starts_with(&trf("tracecut.color_of", &[("n", "2"), ("of", "2")])));
++
++        // The marks come first in every colour, at the same places, and
++        // the box takes them in.
++        s.color_marks = true;
++        s.color = 0;
++        let red = app.tracecut_job(&s);
++        s.color = 1;
++        let blue = app.tracecut_job(&s);
++        let n = marks::registration_marks(Rect::new(0.0, 0.0, 60.0, 50.0), &RegSpec::default()).len();
++        assert!(n > 0);
++        assert_eq!(red.plot.outlines, n + 2);
++        assert_eq!(blue.plot.outlines, n + 1);
++        assert_eq!(red.cuts[..n], blue.cuts[..n]);
++        assert_eq!(red.plot.width, blue.plot.width);
++        assert!(red.plot.width > 60.0);
++
++        // Off, the selection is one job as before.
++        s.by_color = false;
++        let all = app.tracecut_job(&s);
++        assert_eq!(all.color, None);
++        assert_eq!(all.plot.outlines, 3);
++    }
++
+     /// #2098: with a bleed and Merge, a group of two overlapping
+     /// rectangles gets one Bleed behind it, grown by the bleed, in its
+diff --git a/apps/tracedraw/src/ui/tracecut.rs b/apps/tracedraw/src/ui/tracecut.rs
+index 1845c99..8dc461e 100644
+--- a/apps/tracedraw/src/ui/tracecut.rs
++++ b/apps/tracedraw/src/ui/tracecut.rs
+@@ -175,4 +175,17 @@ fn tool_pane(app: &mut App, ui: &mut Ui, st: &mut TraceCutState, width: f32) ->
+         }
+     }
++    if st.tool == ToolId::PlotterOutput && st.settings.plotter.by_color {
++        // The colours of the selection, found again only when the drawing
++        // or the selection changes.
++        let of = (app.engine.revision(), app.tracecut_targets());
++        if st.cut_colors_of.as_ref() != Some(&of) {
++            st.cut_colors = app
++                .tracecut_colors()
++                .iter()
++                .map(|(c, list)| (*c, list.len()))
++                .collect();
++            st.cut_colors_of = Some(of);
++        }
++    }
+     let before = st.settings.clone();
+     // A long list of settings scrolls; the preview keeps its room.
+diff --git a/apps/tracedraw/src/ui/tracecut_cut.rs b/apps/tracedraw/src/ui/tracecut_cut.rs
+index 90aa0e1..3f1676c 100644
+--- a/apps/tracedraw/src/ui/tracecut_cut.rs
++++ b/apps/tracedraw/src/ui/tracecut_cut.rs
+@@ -813,4 +813,5 @@ fn laser_settings(ui: &mut Ui, units: Units, st: &mut TraceCutState) -> Option<A
+ /// goes, and the test cut.
+ fn plotter(ui: &mut Ui, units: Units, st: &mut TraceCutState) -> Option<Action> {
++    let colors = st.cut_colors.clone();
+     let s = &mut st.settings.plotter;
+     let mut action = None;
+@@ -899,4 +900,8 @@ fn plotter(ui: &mut Ui, units: Units, st: &mut TraceCutState) -> Option<Action>
+         }
+     });
++    row(ui, "", |ui| check(ui, &mut s.by_color, "tracecut.by_color"));
++    if s.by_color {
++        color_rows(ui, s, &colors);
++    }
+     if CAN_SEND {
+         row(ui, &tr("tracecut.destination"), |ui| {
+@@ -946,4 +951,40 @@ fn plotter(ui: &mut Ui, units: Units, st: &mut TraceCutState) -> Option<Action>
+ }
+ 
++/// Cutting colour by colour: the shared registration marks and the
++/// colour cut now, picked from the selection's colours (a swatch and its
++/// place each; the tip says how many objects it has).
++fn color_rows(ui: &mut Ui, s: &mut crate::tracecut_cut::PlotterSettings, colors: &[([u8; 3], usize)]) {
++    row(ui, "", |ui| check(ui, &mut s.color_marks, "tracecut.color_marks"));
++    if colors.is_empty() {
++        row(ui, "", |ui| {
++            ui.label(egui::RichText::new(tr("tracecut.no_colors")).weak())
++        });
++        return;
++    }
++    if s.color >= colors.len() {
++        s.color = 0;
++    }
++    row(ui, &tr("tracecut.color_now"), |ui| {
++        ui.horizontal_wrapped(|ui| {
++            for (i, (c, n)) in colors.iter().enumerate() {
++                let (r, _) = ui.allocate_exact_size(egui::vec2(14.0, 14.0), egui::Sense::hover());
++                ui.painter()
++                    .rect_filled(r, 2.0, egui::Color32::from_rgb(c[0], c[1], c[2]));
++                ui.painter().rect_stroke(
++                    r,
++                    2.0,
++                    egui::Stroke::new(1.0, ui.visuals().widgets.noninteractive.fg_stroke.color),
++                    egui::StrokeKind::Inside,
++                );
++                ui.selectable_value(&mut s.color, i, (i + 1).to_string())
++                    .on_hover_text(crate::i18n::trf(
++                        "tracecut.color_objects",
++                        &[("n", &n.to_string())],
++                    ));
++            }
++        });
++    });
++}
++
+ /// The printer a plotter job goes to, picked from the system's printers
+ /// (looked up once, in the background).
+diff --git a/crates/tracecut/src/cut/hpgl.rs b/crates/tracecut/src/cut/hpgl.rs
+index 6e0e605..24fc1c7 100644
+--- a/crates/tracecut/src/cut/hpgl.rs
++++ b/crates/tracecut/src/cut/hpgl.rs
+@@ -259,34 +259,50 @@ impl Layout {
+ }
+ 
++/// A page-space point as the plotter sees it: turned by 90 degrees
++/// counter-clockwise with `rotate`, mirrored left to right with `mirror`.
++fn turn(q: Point, profile: &Profile) -> Point {
++    let mut q = if profile.rotate {
++        Point::new(-q.y, q.x)
++    } else {
++        q
++    };
++    if profile.mirror {
++        q.x = -q.x;
++    }
++    q
++}
++
+ /// Lay out `cuts` (page-space outlines in cut order) for a plotter set up
+ /// as `profile`: flattened, turned by 90 degrees counter-clockwise with
+ /// `rotate`, mirrored left to right with `mirror`, the weeding frame added.
+ pub fn layout(cuts: &[BezPath], profile: &Profile) -> Layout {
++    layout_in(cuts, profile, None)
++}
++
++/// [`layout`], the job's box taking in `area` (page space) as well even
++/// where nothing in it is cut: jobs laid out in the same area start from
++/// the same 0,0, so colours cut one after another line up.
++pub fn layout_in(cuts: &[BezPath], profile: &Profile, area: Option<Rect>) -> Layout {
+     let mut list: Vec<JobCut> = cuts
+         .iter()
+         .flat_map(|c| polys(c, FLATTEN_TOLERANCE))
+-        .map(|poly: Poly| {
+-            let pts = poly
+-                .pts
+-                .into_iter()
+-                .map(|q| {
+-                    let mut q = if profile.rotate {
+-                        Point::new(-q.y, q.x)
+-                    } else {
+-                        q
+-                    };
+-                    if profile.mirror {
+-                        q.x = -q.x;
+-                    }
+-                    q
+-                })
+-                .collect();
+-            JobCut {
+-                pts,
+-                closed: poly.closed,
+-            }
++        .map(|poly: Poly| JobCut {
++            pts: poly.pts.into_iter().map(|q| turn(q, profile)).collect(),
++            closed: poly.closed,
+         })
+         .collect();
+-    let all: Vec<Point> = list.iter().flat_map(|p| p.pts.iter().copied()).collect();
++    let mut all: Vec<Point> = list.iter().flat_map(|p| p.pts.iter().copied()).collect();
++    if all.is_empty() {
++        return Layout {
++            corner: profile.origin,
++            ..Default::default()
++        };
++    }
++    if let Some(a) = area.filter(|a| [a.x0, a.y0, a.x1, a.y1].iter().all(|v| v.is_finite())) {
++        all.extend(
++            [(a.x0, a.y0), (a.x1, a.y0), (a.x1, a.y1), (a.x0, a.y1)]
++                .map(|(x, y)| turn(Point::new(x, y), profile)),
++        );
++    }
+     let Some(mut bbox) = super::poly_bounds(&all) else {
+         return Layout {
+@@ -331,4 +347,9 @@ pub fn plot(cuts: &[BezPath], profile: &Profile) -> Plot {
+ }
+ 
++/// The job for `cuts` laid out in `area` (see [`layout_in`]).
++pub fn plot_in(cuts: &[BezPath], profile: &Profile, area: Option<Rect>) -> Plot {
++    plot_layout(&layout_in(cuts, profile, area), profile)
++}
++
+ /// The job for a laid-out set of cuts (see [`layout`]).
+ pub fn plot_layout(job: &Layout, profile: &Profile) -> Plot {
+@@ -547,4 +568,36 @@ mod tests {
+     }
+ 
++    #[test]
++    fn jobs_laid_out_in_one_area_start_from_the_same_corner() {
++        let area = Rect::new(0.0, 0.0, 100.0, 50.0);
++        let left = rect_path(Rect::new(10.0, 10.0, 20.0, 20.0));
++        let right = rect_path(Rect::new(80.0, 30.0, 90.0, 40.0));
++        // On its own each square starts at 0,0.
++        assert!(plot(std::slice::from_ref(&right), &bare())
++            .text
++            .starts_with("IN;PU0,0;"));
++        // In the area each keeps its place: 10 mm and 80 mm in.
++        let a = plot_in(std::slice::from_ref(&left), &bare(), Some(area));
++        let b = plot_in(std::slice::from_ref(&right), &bare(), Some(area));
++        assert!(a.text.starts_with("IN;PU400,400;"), "{}", a.text);
++        assert!(b.text.starts_with("IN;PU3200,1200;"), "{}", b.text);
++        assert!((a.width - 100.0).abs() < 1e-9 && (b.height - 50.0).abs() < 1e-9);
++        // Turned, the area turns with the job.
++        let turned = Profile {
++            rotate: true,
++            ..bare()
++        };
++        let t = layout_in(std::slice::from_ref(&left), &turned, Some(area));
++        let b = t.bbox.expect("box");
++        assert!((b.width() - 50.0).abs() < 1e-9 && (b.height() - 100.0).abs() < 1e-9);
++        // Nothing to cut stays nothing; a nonsense area is left out.
++        assert_eq!(layout_in(&[], &bare(), Some(area)).bbox, None);
++        let nan = Rect::new(f64::NAN, 0.0, 1.0, 1.0);
++        assert_eq!(
++            plot_in(std::slice::from_ref(&right), &bare(), Some(nan)),
++            plot(std::slice::from_ref(&right), &bare())
++        );
++    }
++
+     #[test]
+     fn a_square_in_plotter_units() {
+diff --git a/docs/behavior/tracecut.md b/docs/behavior/tracecut.md
+index cf013de..e1dbee0 100644
+--- a/docs/behavior/tracecut.md
++++ b/docs/behavior/tracecut.md
+@@ -131,4 +131,16 @@ job's box (bottom left at first) into the job.
+   bottom-left corner, with **Inner outlines first**; off, the stacking
+   order. The drawing does not change (Cut Order changes it).
++- **Cut color by color** (off): each color of the selection (an
++  object's fill, else its outline, each of a group's members by its
++  own; colors that look the same on screen are one) is a job of its
++  own, cut one after another, a vinyl for each. **Color to cut** picks
++  it from the selection's colors (a swatch and its place each, in
++  stacking order; the tip says how many objects). Every color's job is
++  laid out in the box of the whole selection, so each starts from the
++  same 0,0 and lands where it is in the drawing. **Registration marks
++  in every color** (on) cuts the same marks round the whole selection
++  (Registration Marks' squares, their look as it starts) first in
++  every color, to line the colors up when they are applied; the
++  status line starts with "Color 2 of 3:".
+ - **Send to**: **File** (OK saves a `.plt` where you say), **Port** (a
+   device path such as `/dev/ttyUSB0`, `/dev/cu.usbserial` or `COM3`;
