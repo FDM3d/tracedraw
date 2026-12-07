@@ -1,0 +1,310 @@
+diff --git a/apps/tracedraw/lang/ar.toml b/apps/tracedraw/lang/ar.toml
+index 52aead3..3808b0e 100644
+--- a/apps/tracedraw/lang/ar.toml
++++ b/apps/tracedraw/lang/ar.toml
+@@ -9608,2 +9608,26 @@ tracecut.color_objects = "{n} كائنات" # mt
+ tracecut.color_of = "اللون {n} من {of}:" # mt
++tracecut.check = "التحقق قبل القص" # mt
++tracecut.check_desc = "يبحث في التحديد عما يفسد القص: حدود مفتوحة، عقد كثيرة جدًا، نص غير محول إلى منحنيات، وتفاصيل صغيرة جدًا." # mt
++tracecut.max_nodes = "أقصى عدد للعقد" # mt
++tracecut.max_nodes_desc = "يُعلَّم الكائن الذي عقده أكثر من ذلك: تبطئ القاطعة وتهتز." # mt
++tracecut.min_detail = "أصغر تفصيل" # mt
++tracecut.min_detail_desc = "تُعلَّم الحدود الأصغر من ذلك في الاتجاهين: صغيرة جدًا لقص نظيف أو للتعشيب." # mt
++tracecut.check_ok = "لا شيء لإصلاحه قبل القص" # mt
++tracecut.check_open = "حدود مفتوحة: {n}" # mt
++tracecut.check_open_desc = "تقص الشفرة الحد المفتوح، لكن القطعة لا تنفصل." # mt
++tracecut.check_open_fix = "إغلاق المنحنيات المفتوحة (تبقى الأشكال الأخرى كما هي)." # mt
++tracecut.check_dense = "عقد كثيرة جدًا: {n}" # mt
++tracecut.check_dense_desc = "عقد أكثر من أقصى عدد للعقد: قص بطيء ومتقطع." # mt
++tracecut.check_dense_fix = "تقليل عقد هذه المنحنيات ضمن 0.05 مم." # mt
++tracecut.check_text = "نص غير محول إلى منحنيات: {n}" # mt
++tracecut.check_text_desc = "يُقص النص كما يبدو خطه على هذا الحاسوب؛ وكمنحنيات يبقى كما رُسم." # mt
++tracecut.check_text_fix = "تحويل النص إلى منحنيات." # mt
++tracecut.check_small = "تفاصيل صغيرة جدًا: {n}" # mt
++tracecut.check_small_desc = "حدود أصغر من أصغر تفصيل في الاتجاهين." # mt
++tracecut.check_small_fix = "حذف التفاصيل الصغيرة جدًا: يُحذف الكائن المكوّن منها فقط، ويفقدها المنحنى." # mt
++tracecut.check_select = "تحديد" # mt
++tracecut.check_select_desc = "تحديد الكائنات التي بها هذه المشكلة." # mt
++tracecut.check_fix = "إصلاح" # mt
++tracecut.check_fixed = "تم إصلاح {n} كائنات" # mt
++tracecut.check_not_fixed = "لا يمكن إصلاح أي منها هنا؛ حددها لتغييرها يدويًا." # mt
+ tracecut.destination = "إرسال إلى" # mt
+diff --git a/apps/tracedraw/lang/bn.toml b/apps/tracedraw/lang/bn.toml
+index c5f0e5e..2aba10b 100644
+--- a/apps/tracedraw/lang/bn.toml
++++ b/apps/tracedraw/lang/bn.toml
+@@ -9608,2 +9608,26 @@ tracecut.color_objects = "{n}টি বস্তু" # mt
+ tracecut.color_of = "রং {n} / {of}:" # mt
++tracecut.check = "কাটার আগে যাচাই করুন" # mt
++tracecut.check_desc = "নির্বাচনে খোঁজে যা কাটা নষ্ট করে: খোলা আউটলাইন, অতিরিক্ত নোড, কার্ভে না বদলানো টেক্সট এবং খুব ছোট খুঁটিনাটি।" # mt
++tracecut.max_nodes = "সর্বোচ্চ নোড" # mt
++tracecut.max_nodes_desc = "এর বেশি নোডের বস্তু চিহ্নিত হয়: কাটার ধীর হয়ে ঝাঁকুনি দেয়।" # mt
++tracecut.min_detail = "সবচেয়ে ছোট খুঁটিনাটি" # mt
++tracecut.min_detail_desc = "দুই দিকেই এর চেয়ে ছোট আউটলাইন চিহ্নিত হয়: পরিষ্কার কাটা বা ছাড়ানোর জন্য খুব ছোট।" # mt
++tracecut.check_ok = "কাটার আগে ঠিক করার কিছু নেই" # mt
++tracecut.check_open = "খোলা আউটলাইন: {n}" # mt
++tracecut.check_open_desc = "ব্লেড খোলা আউটলাইন কাটে, কিন্তু অংশটি আলাদা হয় না।" # mt
++tracecut.check_open_fix = "খোলা কার্ভগুলো বন্ধ করুন (অন্য আকার যেমন আছে তেমন থাকে)।" # mt
++tracecut.check_dense = "অতিরিক্ত নোড: {n}" # mt
++tracecut.check_dense_desc = "সর্বোচ্চ নোডের চেয়ে বেশি নোড: ধীর ও ঝাঁকুনিময় কাটা।" # mt
++tracecut.check_dense_fix = "এই কার্ভগুলোর নোড ০.০৫ মিমির মধ্যে থেকে কমান।" # mt
++tracecut.check_text = "কার্ভে না বদলানো টেক্সট: {n}" # mt
++tracecut.check_text_desc = "টেক্সট এই কম্পিউটারে তার ফন্ট যেমন দেখায় তেমন কাটা হয়; কার্ভ হলে আঁকা অবস্থায় থাকে।" # mt
++tracecut.check_text_fix = "টেক্সটকে কার্ভে বদলান।" # mt
++tracecut.check_small = "খুব ছোট খুঁটিনাটি: {n}" # mt
++tracecut.check_small_desc = "দুই দিকেই সবচেয়ে ছোট খুঁটিনাটির চেয়ে ছোট আউটলাইন।" # mt
++tracecut.check_small_fix = "খুব ছোট খুঁটিনাটি মুছুন: শুধু সেগুলো দিয়ে গড়া বস্তু চলে যায়, কার্ভ সেগুলো হারায়।" # mt
++tracecut.check_select = "নির্বাচন" # mt
++tracecut.check_select_desc = "এই সমস্যার বস্তুগুলো নির্বাচন করুন।" # mt
++tracecut.check_fix = "ঠিক করুন" # mt
++tracecut.check_fixed = "{n}টি বস্তু ঠিক করা হয়েছে" # mt
++tracecut.check_not_fixed = "এগুলোর কোনোটিই এখানে ঠিক করা যায় না; হাতে বদলাতে সেগুলো নির্বাচন করুন।" # mt
+ tracecut.destination = "পাঠান" # mt
+diff --git a/apps/tracedraw/lang/cs.toml b/apps/tracedraw/lang/cs.toml
+index d8d8e13..28fa4ad 100644
+--- a/apps/tracedraw/lang/cs.toml
++++ b/apps/tracedraw/lang/cs.toml
+@@ -9608,2 +9608,26 @@ tracecut.color_objects = "{n} objektů" # mt
+ tracecut.color_of = "Barva {n} z {of}:" # mt
++tracecut.check = "Zkontrolovat před řezáním" # mt
++tracecut.check_desc = "Hledá ve výběru, co kazí řez: otevřené obrysy, příliš mnoho uzlů, text nepřevedený na křivky a příliš malé detaily." # mt
++tracecut.max_nodes = "Nejvýše uzlů" # mt
++tracecut.max_nodes_desc = "Objekt s více uzly je označen: plotter zpomalí a cuká." # mt
++tracecut.min_detail = "Nejmenší detail" # mt
++tracecut.min_detail_desc = "Obrysy menší v obou směrech jsou označeny: příliš malé na čistý řez nebo vypleťování." # mt
++tracecut.check_ok = "Před řezáním není co opravit" # mt
++tracecut.check_open = "Otevřené obrysy: {n}" # mt
++tracecut.check_open_desc = "Nůž prořízne otevřený obrys, ale díl se neuvolní." # mt
++tracecut.check_open_fix = "Uzavřít otevřené křivky (ostatní tvary zůstanou, jak jsou)." # mt
++tracecut.check_dense = "Příliš mnoho uzlů: {n}" # mt
++tracecut.check_dense_desc = "Více uzlů než Nejvýše uzlů: pomalé a trhané řezání." # mt
++tracecut.check_dense_fix = "Snížit počet uzlů těchto křivek, v rámci 0,05 mm." # mt
++tracecut.check_text = "Text nepřevedený na křivky: {n}" # mt
++tracecut.check_text_desc = "Text se řeže podle toho, jak vypadá jeho písmo na tomto počítači; jako křivky zůstane, jak je nakreslen." # mt
++tracecut.check_text_fix = "Převést text na křivky." # mt
++tracecut.check_small = "Příliš malé detaily: {n}" # mt
++tracecut.check_small_desc = "Obrysy menší než Nejmenší detail v obou směrech." # mt
++tracecut.check_small_fix = "Smazat příliš malé detaily: objekt jen z nich zmizí, křivka je ztratí." # mt
++tracecut.check_select = "Vybrat" # mt
++tracecut.check_select_desc = "Vybrat objekty s tímto problémem." # mt
++tracecut.check_fix = "Opravit" # mt
++tracecut.check_fixed = "Opraveno objektů: {n}" # mt
++tracecut.check_not_fixed = "Žádný z nich zde nelze opravit; vyberte je a upravte ručně." # mt
+ tracecut.destination = "Odeslat do" # mt
+diff --git a/apps/tracedraw/lang/de.toml b/apps/tracedraw/lang/de.toml
+index fe2fa36..ee6f30a 100644
+--- a/apps/tracedraw/lang/de.toml
++++ b/apps/tracedraw/lang/de.toml
+@@ -9608,2 +9608,26 @@ tracecut.color_objects = "{n} Objekte" # mt
+ tracecut.color_of = "Farbe {n} von {of}:" # mt
++tracecut.check = "Vor dem Schneiden prüfen" # mt
++tracecut.check_desc = "Durchsucht die Auswahl nach dem, was einen Schnitt verdirbt: offene Umrisse, zu viele Knoten, nicht in Kurven umgewandelter Text und zu kleine Details." # mt
++tracecut.max_nodes = "Höchstens Knoten" # mt
++tracecut.max_nodes_desc = "Ein Objekt mit mehr Knoten wird gemeldet: der Plotter wird langsam und ruckelt." # mt
++tracecut.min_detail = "Kleinstes Detail" # mt
++tracecut.min_detail_desc = "Umrisse, die in beide Richtungen kleiner sind, werden gemeldet: zu klein zum sauberen Schneiden oder Entgittern." # mt
++tracecut.check_ok = "Vor dem Schneiden nichts zu beheben" # mt
++tracecut.check_open = "Offene Umrisse: {n}" # mt
++tracecut.check_open_desc = "Das Messer schneidet einen offenen Umriss, aber das Teil löst sich nicht." # mt
++tracecut.check_open_fix = "Die offenen Kurven schließen (andere Formen bleiben, wie sie sind)." # mt
++tracecut.check_dense = "Zu viele Knoten: {n}" # mt
++tracecut.check_dense_desc = "Mehr Knoten als Höchstens Knoten: langsam und ruckelig zu schneiden." # mt
++tracecut.check_dense_fix = "Die Knoten dieser Kurven reduzieren, mit höchstens 0,05 mm Abweichung." # mt
++tracecut.check_text = "Text nicht in Kurven: {n}" # mt
++tracecut.check_text_desc = "Text wird geschnitten, wie seine Schrift auf diesem Computer aussieht; als Kurven bleibt er wie gezeichnet." # mt
++tracecut.check_text_fix = "Den Text in Kurven umwandeln." # mt
++tracecut.check_small = "Zu kleine Details: {n}" # mt
++tracecut.check_small_desc = "Umrisse, die in beide Richtungen kleiner als Kleinstes Detail sind." # mt
++tracecut.check_small_fix = "Die zu kleinen Details löschen: ein Objekt nur daraus verschwindet, eine Kurve verliert sie." # mt
++tracecut.check_select = "Auswählen" # mt
++tracecut.check_select_desc = "Die Objekte mit diesem Problem auswählen." # mt
++tracecut.check_fix = "Beheben" # mt
++tracecut.check_fixed = "{n} Objekte behoben" # mt
++tracecut.check_not_fixed = "Keines davon lässt sich hier beheben; wählen Sie sie aus, um sie von Hand zu ändern." # mt
+ tracecut.destination = "Senden an" # mt
+diff --git a/apps/tracedraw/lang/en.toml b/apps/tracedraw/lang/en.toml
+index d5e7046..3fbdb3a 100644
+--- a/apps/tracedraw/lang/en.toml
++++ b/apps/tracedraw/lang/en.toml
+@@ -9618,2 +9618,26 @@ tracecut.color_objects = "{n} objects"
+ tracecut.color_of = "Color {n} of {of}:"
++tracecut.check = "Check before cutting"
++tracecut.check_desc = "Look through the selection for what spoils a cut: open outlines, too many nodes, text not made curves and details too small."
++tracecut.max_nodes = "Most nodes"
++tracecut.max_nodes_desc = "An object with more nodes than this is flagged: the cutter slows down and jerks."
++tracecut.min_detail = "Smallest detail"
++tracecut.min_detail_desc = "Outlines smaller than this both ways are flagged: too small to cut cleanly or to weed."
++tracecut.check_ok = "Nothing to fix before cutting"
++tracecut.check_open = "Open outlines: {n}"
++tracecut.check_open_desc = "The knife cuts an open outline, but the part does not come free."
++tracecut.check_open_fix = "Close the open curves (other shapes stay as they are)."
++tracecut.check_dense = "Too many nodes: {n}"
++tracecut.check_dense_desc = "More nodes than Most nodes: slow and jerky to cut."
++tracecut.check_dense_fix = "Reduce the nodes of these curves, keeping them within 0.05 mm."
++tracecut.check_text = "Text not made curves: {n}"
++tracecut.check_text_desc = "Text is cut as its font looks on this computer; made curves, it stays as drawn."
++tracecut.check_text_fix = "Make the text curves."
++tracecut.check_small = "Details too small: {n}"
++tracecut.check_small_desc = "Outlines smaller than Smallest detail both ways."
++tracecut.check_small_fix = "Delete the details too small: an object made only of them goes, a curve loses them."
++tracecut.check_select = "Select"
++tracecut.check_select_desc = "Select the objects with this problem."
++tracecut.check_fix = "Fix"
++tracecut.check_fixed = "Fixed {n} objects"
++tracecut.check_not_fixed = "None of these can be fixed here; select them to change them by hand."
+ tracecut.destination = "Send to"
+diff --git a/apps/tracedraw/lang/eo.toml b/apps/tracedraw/lang/eo.toml
+index 40761b5..e39ef89 100644
+--- a/apps/tracedraw/lang/eo.toml
++++ b/apps/tracedraw/lang/eo.toml
+@@ -9634,2 +9634,26 @@ tracecut.color_objects = "{n} objektoj" # mt
+ tracecut.color_of = "Koloro {n} el {of}:" # mt
++tracecut.check = "Kontroli antaŭ tranĉi" # mt
++tracecut.check_desc = "Serĉas en la elekto tion, kio difektas tranĉon: malfermitajn konturojn, tro da nodoj, tekston ne konvertitan al kurboj kaj tro malgrandajn detalojn." # mt
++tracecut.max_nodes = "Plej multe da nodoj" # mt
++tracecut.max_nodes_desc = "Objekto kun pli da nodoj estas markita: la tranĉilo malrapidiĝas kaj skuiĝas." # mt
++tracecut.min_detail = "Plej malgranda detalo" # mt
++tracecut.min_detail_desc = "Konturoj pli malgrandaj ambaŭdirekte estas markitaj: tro malgrandaj por pura tranĉo aŭ senherbigo." # mt
++tracecut.check_ok = "Nenio riparenda antaŭ tranĉado" # mt
++tracecut.check_open = "Malfermitaj konturoj: {n}" # mt
++tracecut.check_open_desc = "La tranĉilo tranĉas malfermitan konturon, sed la parto ne liberiĝas." # mt
++tracecut.check_open_fix = "Fermi la malfermitajn kurbojn (aliaj formoj restas kiel ili estas)." # mt
++tracecut.check_dense = "Tro da nodoj: {n}" # mt
++tracecut.check_dense_desc = "Pli da nodoj ol Plej multe da nodoj: malrapida kaj skua tranĉo." # mt
++tracecut.check_dense_fix = "Malpliigi la nodojn de ĉi tiuj kurboj, ene de 0,05 mm." # mt
++tracecut.check_text = "Teksto ne konvertita al kurboj: {n}" # mt
++tracecut.check_text_desc = "Teksto estas tranĉata kiel ĝia tiparo aspektas en ĉi tiu komputilo; kiel kurboj ĝi restas kiel desegnita." # mt
++tracecut.check_text_fix = "Konverti la tekston al kurboj." # mt
++tracecut.check_small = "Tro malgrandaj detaloj: {n}" # mt
++tracecut.check_small_desc = "Konturoj pli malgrandaj ol Plej malgranda detalo ambaŭdirekte." # mt
++tracecut.check_small_fix = "Forigi la tro malgrandajn detalojn: objekto farita nur el ili foriras, kurbo perdas ilin." # mt
++tracecut.check_select = "Elekti" # mt
++tracecut.check_select_desc = "Elekti la objektojn kun ĉi tiu problemo." # mt
++tracecut.check_fix = "Ripari" # mt
++tracecut.check_fixed = "{n} objektoj riparitaj" # mt
++tracecut.check_not_fixed = "Neniu el ili estas riparebla ĉi tie; elektu ilin por ŝanĝi permane." # mt
+ tracecut.destination = "Sendi al" # mt
+diff --git a/apps/tracedraw/lang/es.toml b/apps/tracedraw/lang/es.toml
+index 1bcfbca..55301d5 100644
+--- a/apps/tracedraw/lang/es.toml
++++ b/apps/tracedraw/lang/es.toml
+@@ -9608,2 +9608,26 @@ tracecut.color_objects = "{n} objetos" # mt
+ tracecut.color_of = "Color {n} de {of}:" # mt
++tracecut.check = "Comprobar antes de cortar" # mt
++tracecut.check_desc = "Busca en la selección lo que estropea un corte: contornos abiertos, demasiados nodos, texto sin convertir a curvas y detalles demasiado pequeños." # mt
++tracecut.max_nodes = "Nodos como máximo" # mt
++tracecut.max_nodes_desc = "Se marca un objeto con más nodos: el plóter va lento y a tirones." # mt
++tracecut.min_detail = "Detalle mínimo" # mt
++tracecut.min_detail_desc = "Se marcan los contornos más pequeños en ambos sentidos: demasiado pequeños para cortar limpio o pelar." # mt
++tracecut.check_ok = "Nada que corregir antes de cortar" # mt
++tracecut.check_open = "Contornos abiertos: {n}" # mt
++tracecut.check_open_desc = "La cuchilla corta un contorno abierto, pero la pieza no se suelta." # mt
++tracecut.check_open_fix = "Cerrar las curvas abiertas (las demás formas quedan igual)." # mt
++tracecut.check_dense = "Demasiados nodos: {n}" # mt
++tracecut.check_dense_desc = "Más nodos que Nodos como máximo: corte lento y a tirones." # mt
++tracecut.check_dense_fix = "Reducir los nodos de estas curvas, sin apartarse más de 0,05 mm." # mt
++tracecut.check_text = "Texto sin convertir a curvas: {n}" # mt
++tracecut.check_text_desc = "El texto se corta según su fuente en este equipo; en curvas, queda tal como está dibujado." # mt
++tracecut.check_text_fix = "Convertir el texto en curvas." # mt
++tracecut.check_small = "Detalles demasiado pequeños: {n}" # mt
++tracecut.check_small_desc = "Contornos más pequeños que Detalle mínimo en ambos sentidos." # mt
++tracecut.check_small_fix = "Eliminar los detalles demasiado pequeños: un objeto hecho solo de ellos desaparece, una curva los pierde." # mt
++tracecut.check_select = "Seleccionar" # mt
++tracecut.check_select_desc = "Seleccionar los objetos con este problema." # mt
++tracecut.check_fix = "Corregir" # mt
++tracecut.check_fixed = "{n} objetos corregidos" # mt
++tracecut.check_not_fixed = "Ninguno se puede corregir aquí; selecciónalos para cambiarlos a mano." # mt
+ tracecut.destination = "Enviar a" # mt
+diff --git a/apps/tracedraw/lang/fr.toml b/apps/tracedraw/lang/fr.toml
+index 38b88de..476299a 100644
+--- a/apps/tracedraw/lang/fr.toml
++++ b/apps/tracedraw/lang/fr.toml
+@@ -9608,2 +9608,26 @@ tracecut.color_objects = "{n} objets" # mt
+ tracecut.color_of = "Couleur {n} sur {of} :" # mt
++tracecut.check = "Vérifier avant de découper" # mt
++tracecut.check_desc = "Cherche dans la sélection ce qui gâche une découpe : contours ouverts, trop de nœuds, texte non converti en courbes et détails trop petits." # mt
++tracecut.max_nodes = "Nœuds au plus" # mt
++tracecut.max_nodes_desc = "Un objet ayant plus de nœuds est signalé : le plotter ralentit et saccade." # mt
++tracecut.min_detail = "Plus petit détail" # mt
++tracecut.min_detail_desc = "Les contours plus petits dans les deux sens sont signalés : trop petits pour une découpe nette ou l'échenillage." # mt
++tracecut.check_ok = "Rien à corriger avant la découpe" # mt
++tracecut.check_open = "Contours ouverts : {n}" # mt
++tracecut.check_open_desc = "La lame découpe un contour ouvert, mais la pièce ne se détache pas." # mt
++tracecut.check_open_fix = "Fermer les courbes ouvertes (les autres formes restent telles quelles)." # mt
++tracecut.check_dense = "Trop de nœuds : {n}" # mt
++tracecut.check_dense_desc = "Plus de nœuds que Nœuds au plus : découpe lente et saccadée." # mt
++tracecut.check_dense_fix = "Réduire les nœuds de ces courbes, à 0,05 mm près." # mt
++tracecut.check_text = "Texte non converti en courbes : {n}" # mt
++tracecut.check_text_desc = "Le texte est découpé selon sa police sur cet ordinateur ; en courbes, il reste tel que dessiné." # mt
++tracecut.check_text_fix = "Convertir le texte en courbes." # mt
++tracecut.check_small = "Détails trop petits : {n}" # mt
++tracecut.check_small_desc = "Contours plus petits que Plus petit détail dans les deux sens." # mt
++tracecut.check_small_fix = "Supprimer les détails trop petits : un objet fait seulement d'eux disparaît, une courbe les perd." # mt
++tracecut.check_select = "Sélectionner" # mt
++tracecut.check_select_desc = "Sélectionner les objets ayant ce problème." # mt
++tracecut.check_fix = "Corriger" # mt
++tracecut.check_fixed = "{n} objets corrigés" # mt
++tracecut.check_not_fixed = "Aucun ne peut être corrigé ici ; sélectionnez-les pour les modifier à la main." # mt
+ tracecut.destination = "Envoyer vers" # mt
+diff --git a/apps/tracedraw/lang/hi.toml b/apps/tracedraw/lang/hi.toml
+index b57414f..6fca875 100644
+--- a/apps/tracedraw/lang/hi.toml
++++ b/apps/tracedraw/lang/hi.toml
+@@ -9608,2 +9608,26 @@ tracecut.color_objects = "{n} वस्तुएँ" # mt
+ tracecut.color_of = "रंग {n} / {of}:" # mt
++tracecut.check = "काटने से पहले जाँचें" # mt
++tracecut.check_desc = "चयन में वह खोजता है जो कट को बिगाड़ता है: खुली रूपरेखाएँ, बहुत अधिक नोड, कर्व में न बदला गया टेक्स्ट और बहुत छोटे विवरण।" # mt
++tracecut.max_nodes = "अधिकतम नोड" # mt
++tracecut.max_nodes_desc = "इससे अधिक नोड वाली वस्तु चिह्नित होती है: कटर धीमा होकर झटके देता है।" # mt
++tracecut.min_detail = "सबसे छोटा विवरण" # mt
++tracecut.min_detail_desc = "दोनों ओर इससे छोटी रूपरेखाएँ चिह्नित होती हैं: साफ़ काटने या छीलने के लिए बहुत छोटी।" # mt
++tracecut.check_ok = "काटने से पहले ठीक करने को कुछ नहीं" # mt
++tracecut.check_open = "खुली रूपरेखाएँ: {n}" # mt
++tracecut.check_open_desc = "ब्लेड खुली रूपरेखा काटता है, पर हिस्सा अलग नहीं होता।" # mt
++tracecut.check_open_fix = "खुले कर्व बंद करें (बाकी आकार जैसे हैं वैसे रहते हैं)।" # mt
++tracecut.check_dense = "बहुत अधिक नोड: {n}" # mt
++tracecut.check_dense_desc = "अधिकतम नोड से अधिक नोड: धीमी और झटकेदार कटाई।" # mt
++tracecut.check_dense_fix = "इन कर्वों के नोड 0.05 मिमी के भीतर रहते हुए घटाएँ।" # mt
++tracecut.check_text = "कर्व में न बदला गया टेक्स्ट: {n}" # mt
++tracecut.check_text_desc = "टेक्स्ट इस कंप्यूटर पर उसके फ़ॉन्ट जैसा दिखता है वैसा कटता है; कर्व बनकर वह जैसा बना है वैसा रहता है।" # mt
++tracecut.check_text_fix = "टेक्स्ट को कर्व में बदलें।" # mt
++tracecut.check_small = "बहुत छोटे विवरण: {n}" # mt
++tracecut.check_small_desc = "दोनों ओर सबसे छोटे विवरण से छोटी रूपरेखाएँ।" # mt
++tracecut.check_small_fix = "बहुत छोटे विवरण हटाएँ: केवल उनसे बनी वस्तु हट जाती है, कर्व से वे निकल जाते हैं।" # mt
++tracecut.check_select = "चुनें" # mt
++tracecut.check_select_desc = "इस समस्या वाली वस्तुएँ चुनें।" # mt
++tracecut.check_fix = "ठीक करें" # mt
++tracecut.check_fixed = "{n} वस्तुएँ ठीक की गईं" # mt
++tracecut.check_not_fixed = "इनमें से कोई यहाँ ठीक नहीं हो सकती; हाथ से बदलने के लिए उन्हें चुनें।" # mt
+ tracecut.destination = "भेजें" # mt
+diff --git a/apps/tracedraw/lang/id.toml b/apps/tracedraw/lang/id.toml
+index d32266e..f2b0648 100644
+--- a/apps/tracedraw/lang/id.toml
++++ b/apps/tracedraw/lang/id.toml
+@@ -9608,2 +9608,26 @@ tracecut.color_objects = "{n} objek" # mt
+ tracecut.color_of = "Warna {n} dari {of}:" # mt
++tracecut.check = "Periksa sebelum memotong" # mt
++tracecut.check_desc = "Mencari dalam pilihan apa yang merusak potongan: garis luar terbuka, terlalu banyak simpul, teks yang belum jadi kurva, dan detail terlalu kecil." # mt
++tracecut.max_nodes = "Simpul terbanyak" # mt
++tracecut.max_nodes_desc = "Objek dengan simpul lebih banyak ditandai: pemotong melambat dan tersentak." # mt
++tracecut.min_detail = "Detail terkecil" # mt
++tracecut.min_detail_desc = "Garis luar yang lebih kecil ke dua arah ditandai: terlalu kecil untuk dipotong rapi atau dikupas." # mt
++tracecut.check_ok = "Tidak ada yang perlu diperbaiki sebelum memotong" # mt
++tracecut.check_open = "Garis luar terbuka: {n}" # mt
++tracecut.check_open_desc = "Pisau memotong garis luar yang terbuka, tetapi bagiannya tidak lepas." # mt
++tracecut.check_open_fix = "Tutup kurva yang terbuka (bentuk lain tetap seperti semula)." # mt
++tracecut.check_dense = "Terlalu banyak simpul: {n}" # mt
++tracecut.check_dense_desc = "Lebih banyak simpul daripada Simpul terbanyak: potongan lambat dan tersentak." # mt
++tracecut.check_dense_fix = "Kurangi simpul kurva ini, dalam 0,05 mm." # mt
++tracecut.check_text = "Teks belum jadi kurva: {n}" # mt
++tracecut.check_text_desc = "Teks dipotong seperti tampilan fontnya di komputer ini; sebagai kurva tetap seperti digambar." # mt
++tracecut.check_text_fix = "Ubah teks menjadi kurva." # mt
++tracecut.check_small = "Detail terlalu kecil: {n}" # mt
++tracecut.check_small_desc = "Garis luar yang lebih kecil dari Detail terkecil ke dua arah." # mt
++tracecut.check_small_fix = "Hapus detail terlalu kecil: objek yang hanya terdiri darinya hilang, kurva kehilangannya." # mt
++tracecut.check_select = "Pilih" # mt
++tracecut.check_select_desc = "Pilih objek dengan masalah ini." # mt
++tracecut.check_fix = "Perbaiki" # mt
++tracecut.check_fixed = "{n} objek diperbaiki" # mt
++tracecut.check_not_fixed = "Tidak ada yang bisa diperbaiki di sini; pilih untuk mengubahnya secara manual." # mt
+ tracecut.destination = "Kirim ke" # mt
