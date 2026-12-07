@@ -130,15 +130,54 @@ job's box (bottom left at first) into the job.
 - **Plan the cut order** (on): nearest outline next from the job's
   bottom-left corner, with **Inner outlines first**; off, the stacking
   order. The drawing does not change (Cut Order changes it).
+- **Cut color by color** (off): each color of the selection (an
+  object's fill, else its outline, each of a group's members by its
+  own; colors that look the same on screen are one) is a job of its
+  own, cut one after another, a vinyl for each. **Color to cut** picks
+  it from the selection's colors (a swatch and its place each, in
+  stacking order; the tip says how many objects). Every color's job is
+  laid out in the box of the whole selection, so each starts from the
+  same 0,0 and lands where it is in the drawing. **Registration marks
+  in every color** (on) cuts the same marks round the whole selection
+  (Registration Marks' squares, their look as it starts) first in
+  every color, to line the colors up when they are applied; the
+  status line starts with "Color 2 of 3:".
+- **Check before cutting** (on) looks through the selection (each of a
+  group's members on its own; locked objects left out) and lists, with
+  how many objects each: **Open outlines** (the knife cuts them but the
+  part does not come free), **Too many nodes** (more than **Most
+  nodes**, 5000 at first), **Text not made curves** (cut as its font
+  looks on this computer) and **Details too small** (an outline smaller
+  than **Smallest detail**, 1 mm at first, both ways; 0 turns it off).
+  Each line has **Select** (selects those objects) and **Fix**, one undo
+  step: closes the open curves, reduces the nodes of the dense curves
+  (within 0.05 mm), makes the text curves, deletes the details too small
+  (an object made only of them goes, a curve loses those subpaths).
+  Shapes that are not curves are left for you to change; when Fix can
+  change none of them the status line says so. "Nothing to fix before
+  cutting" when the selection is clean.
 - **Send to**: **File** (OK saves a `.plt` where you say), **Port** (a
   device path such as `/dev/ttyUSB0`, `/dev/cu.usbserial` or `COM3`;
   `COMn` is opened as `\\.\COMn`, so ports past 9 work; nothing is
-  created, the device must exist) or **Network** (`host` or
+  created, the device must exist), **Printer** (plotter only: a cutter
+  installed with its driver, picked from the system's printers, looked
+  up once in the background; the job goes through the print queue as
+  raw data, untouched by the driver: the print spooler on Windows,
+  `lp -o raw` on Linux and macOS) or **Network** (`host` or
   `host:port`, port 9100 at first, raw TCP, 5 s to connect). Sending
   runs on a thread of its own and the status line says how it went.
-  TraceDraw does not set the port's speed: set it to the cutter's once
-  with the system's tools (or the cutter's driver). In the browser and
-  on Android only File is offered.
+  In the browser and on Android only File is offered.
+- **Set the port's speed and flow control** (Port, off at first): before
+  each job TraceDraw sets the port to a **speed** (1200 to 115200 baud,
+  9600 at first), **data bits** (7 or 8), **parity** (None, Even, Odd),
+  **stop bits** (1 or 2) and **flow control**: None, Software
+  (XON/XOFF), Hardware (RTS/CTS, the first choice) or, on Windows only,
+  Hardware (DTR/DSR). The rest of the line is raw: no echo, no line
+  editing, no bytes changed. On Linux and macOS this is the port's
+  termios, on Windows its DCB. A device that is not a serial port
+  refuses it and nothing is sent. Off, the port is used as the system
+  or the cutter's driver left it. Saved settings from before have it
+  off.
 - **Test cut**: cuts, at once and with these settings, a square of the
   **test square** side (20 mm at first, 5 to 200) with a triangle inside
   (its base a quarter of the side in from the square's, its apex a

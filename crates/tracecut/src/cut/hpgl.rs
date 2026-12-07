@@ -258,36 +258,52 @@ impl Layout {
     }
 }
 
+/// A page-space point as the plotter sees it: turned by 90 degrees
+/// counter-clockwise with `rotate`, mirrored left to right with `mirror`.
+fn turn(q: Point, profile: &Profile) -> Point {
+    let mut q = if profile.rotate {
+        Point::new(-q.y, q.x)
+    } else {
+        q
+    };
+    if profile.mirror {
+        q.x = -q.x;
+    }
+    q
+}
+
 /// Lay out `cuts` (page-space outlines in cut order) for a plotter set up
 /// as `profile`: flattened, turned by 90 degrees counter-clockwise with
 /// `rotate`, mirrored left to right with `mirror`, the weeding frame added.
 pub fn layout(cuts: &[BezPath], profile: &Profile) -> Layout {
+    layout_in(cuts, profile, None)
+}
+
+/// [`layout`], the job's box taking in `area` (page space) as well even
+/// where nothing in it is cut: jobs laid out in the same area start from
+/// the same 0,0, so colours cut one after another line up.
+pub fn layout_in(cuts: &[BezPath], profile: &Profile, area: Option<Rect>) -> Layout {
     let mut list: Vec<JobCut> = cuts
         .iter()
         .flat_map(|c| polys(c, FLATTEN_TOLERANCE))
-        .map(|poly: Poly| {
-            let pts = poly
-                .pts
-                .into_iter()
-                .map(|q| {
-                    let mut q = if profile.rotate {
-                        Point::new(-q.y, q.x)
-                    } else {
-                        q
-                    };
-                    if profile.mirror {
-                        q.x = -q.x;
-                    }
-                    q
-                })
-                .collect();
-            JobCut {
-                pts,
-                closed: poly.closed,
-            }
+        .map(|poly: Poly| JobCut {
+            pts: poly.pts.into_iter().map(|q| turn(q, profile)).collect(),
+            closed: poly.closed,
         })
         .collect();
-    let all: Vec<Point> = list.iter().flat_map(|p| p.pts.iter().copied()).collect();
+    let mut all: Vec<Point> = list.iter().flat_map(|p| p.pts.iter().copied()).collect();
+    if all.is_empty() {
+        return Layout {
+            corner: profile.origin,
+            ..Default::default()
+        };
+    }
+    if let Some(a) = area.filter(|a| [a.x0, a.y0, a.x1, a.y1].iter().all(|v| v.is_finite())) {
+        all.extend(
+            [(a.x0, a.y0), (a.x1, a.y0), (a.x1, a.y1), (a.x0, a.y1)]
+                .map(|(x, y)| turn(Point::new(x, y), profile)),
+        );
+    }
     let Some(mut bbox) = super::poly_bounds(&all) else {
         return Layout {
             corner: profile.origin,
@@ -328,6 +344,11 @@ pub fn layout(cuts: &[BezPath], profile: &Profile) -> Layout {
 /// up as `profile`.
 pub fn plot(cuts: &[BezPath], profile: &Profile) -> Plot {
     plot_layout(&layout(cuts, profile), profile)
+}
+
+/// The job for `cuts` laid out in `area` (see [`layout_in`]).
+pub fn plot_in(cuts: &[BezPath], profile: &Profile, area: Option<Rect>) -> Plot {
+    plot_layout(&layout_in(cuts, profile, area), profile)
 }
 
 /// The job for a laid-out set of cuts (see [`layout`]).
@@ -544,6 +565,38 @@ mod tests {
             overcut: 0.0,
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn jobs_laid_out_in_one_area_start_from_the_same_corner() {
+        let area = Rect::new(0.0, 0.0, 100.0, 50.0);
+        let left = rect_path(Rect::new(10.0, 10.0, 20.0, 20.0));
+        let right = rect_path(Rect::new(80.0, 30.0, 90.0, 40.0));
+        // On its own each square starts at 0,0.
+        assert!(plot(std::slice::from_ref(&right), &bare())
+            .text
+            .starts_with("IN;PU0,0;"));
+        // In the area each keeps its place: 10 mm and 80 mm in.
+        let a = plot_in(std::slice::from_ref(&left), &bare(), Some(area));
+        let b = plot_in(std::slice::from_ref(&right), &bare(), Some(area));
+        assert!(a.text.starts_with("IN;PU400,400;"), "{}", a.text);
+        assert!(b.text.starts_with("IN;PU3200,1200;"), "{}", b.text);
+        assert!((a.width - 100.0).abs() < 1e-9 && (b.height - 50.0).abs() < 1e-9);
+        // Turned, the area turns with the job.
+        let turned = Profile {
+            rotate: true,
+            ..bare()
+        };
+        let t = layout_in(std::slice::from_ref(&left), &turned, Some(area));
+        let b = t.bbox.expect("box");
+        assert!((b.width() - 50.0).abs() < 1e-9 && (b.height() - 100.0).abs() < 1e-9);
+        // Nothing to cut stays nothing; a nonsense area is left out.
+        assert_eq!(layout_in(&[], &bare(), Some(area)).bbox, None);
+        let nan = Rect::new(f64::NAN, 0.0, 1.0, 1.0);
+        assert_eq!(
+            plot_in(std::slice::from_ref(&right), &bare(), Some(nan)),
+            plot(std::slice::from_ref(&right), &bare())
+        );
     }
 
     #[test]

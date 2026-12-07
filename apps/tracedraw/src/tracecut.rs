@@ -604,6 +604,16 @@ pub struct TraceCutState {
     /// and the drawing revision, settings and targets they were found on.
     pub laser_keys: Vec<(String, [u8; 3])>,
     pub laser_keys_of: Option<(u64, tracedraw_tracecut::laser::GroupBy, Vec<ShapeId>)>,
+    /// Plotter Output cutting colour by colour: the selection's colours
+    /// and how many objects each has, and the drawing revision and
+    /// targets they were found on.
+    pub cut_colors: Vec<([u8; 3], usize)>,
+    pub cut_colors_of: Option<(u64, Vec<ShapeId>)>,
+    /// Plotter Output's check before cutting: each problem found and how
+    /// many objects have it, and the drawing revision, targets and
+    /// limits it was found with.
+    pub cut_problems: Vec<(crate::tracecut_cut::Problem, usize)>,
+    pub cut_problems_of: Option<(u64, Vec<ShapeId>, usize, f64)>,
 }
 
 /// A zoomed or panned preview: interface points per millimetre and the

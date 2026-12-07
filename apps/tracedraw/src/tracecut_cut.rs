@@ -9,7 +9,7 @@
 
 use crate::app::App;
 use crate::i18n::{tr, trf};
-use crate::tracecut_send::Destination;
+use crate::tracecut_send::{Destination, SerialSettings};
 use serde::{Deserialize, Serialize};
 use tracedraw_core::geometry::{Affine, BezPath, PathEl, Point, Rect, Shape as _};
 use tracedraw_core::{Color, Command, Fill, LayerId, Shape, ShapeId, ShapeKind, Stroke};
@@ -40,10 +40,109 @@ pub struct PlotterSettings {
     pub destination: Destination,
     /// The port path: `/dev/ttyUSB0`, `COM3`.
     pub port: String,
+    /// The port's speed, parity, data and stop bits and flow control.
+    pub serial: SerialSettings,
+    /// The printer the job goes to, by its system name.
+    pub printer: String,
     /// The cutter on the network: `host` or `host:port`.
     pub host: String,
     /// The side of the test cut's square (mm).
     pub test_size: f64,
+    /// Cut one colour at a time (one vinyl after another), each job
+    /// placed as in the drawing so the colours line up.
+    pub by_color: bool,
+    /// Registration marks round the whole selection cut with every
+    /// colour, to line the colours up when they are applied.
+    pub color_marks: bool,
+    /// The colour cut now, by its place among the selection's colours
+    /// (kept for the session only).
+    #[serde(skip)]
+    pub color: usize,
+    /// Check the selection before cutting: open outlines, too many
+    /// nodes, text not made curves, details too small.
+    pub check: bool,
+    /// An object with more nodes than this is flagged.
+    pub max_nodes: usize,
+    /// Outlines smaller than this both ways are flagged (mm).
+    pub min_detail: f64,
+}
+
+/// The most nodes the check before cutting can be set to allow.
+pub const MAX_NODES_RANGE: (usize, usize) = (10, 1_000_000);
+/// The smallest detail the check before cutting can be set to (mm).
+pub const MIN_DETAIL_RANGE: (f64, f64) = (0.0, 50.0);
+/// How far Fix may move a curve when it reduces its nodes (mm).
+const REDUCE_TOLERANCE: f64 = 0.05;
+
+/// What the check before cutting looks for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Problem {
+    /// An outline that does not close: the knife cuts it, but the part
+    /// does not come free.
+    Open,
+    /// More nodes than the cutter needs: slow and jerky to cut.
+    Dense,
+    /// Text not made curves: cut as the font is on this computer.
+    Text,
+    /// Outlines too small to cut cleanly or to weed.
+    Small,
+}
+
+impl Problem {
+    pub const ALL: [Problem; 4] = [Problem::Open, Problem::Dense, Problem::Text, Problem::Small];
+
+    /// The i18n key of its line (`{n}`: how many objects); `<key>_desc`
+    /// says what it means and `<key>_fix` what Fix does.
+    pub fn key(self) -> &'static str {
+        match self {
+            Problem::Open => "tracecut.check_open",
+            Problem::Dense => "tracecut.check_dense",
+            Problem::Text => "tracecut.check_text",
+            Problem::Small => "tracecut.check_small",
+        }
+    }
+}
+
+/// `path` with every subpath closed.
+fn closed_path(path: &BezPath) -> BezPath {
+    let mut out = BezPath::new();
+    let mut open = false;
+    for el in path.elements() {
+        match el {
+            PathEl::MoveTo(_) => {
+                if open {
+                    out.push(PathEl::ClosePath);
+                }
+                open = true;
+            }
+            PathEl::ClosePath => open = false,
+            _ => {}
+        }
+        out.push(*el);
+    }
+    if open {
+        out.push(PathEl::ClosePath);
+    }
+    out
+}
+
+/// The nodes of `paths`: the points their segments end on.
+fn node_count(paths: &[BezPath]) -> usize {
+    paths
+        .iter()
+        .map(|p| {
+            p.elements()
+                .iter()
+                .filter(|e| !matches!(e, PathEl::ClosePath))
+                .count()
+        })
+        .sum()
+}
+
+/// Whether `path` is smaller than `min` both ways.
+fn is_small(path: &BezPath, min: f64) -> bool {
+    let b = path.bounding_box();
+    b.width() < min && b.height() < min
 }
 
 impl Default for PlotterSettings {
@@ -54,18 +153,27 @@ impl Default for PlotterSettings {
             inner_first: true,
             destination: Destination::File,
             port: crate::tracecut_send::default_port(),
+            serial: SerialSettings::default(),
+            printer: String::new(),
             host: String::new(),
             test_size: 20.0,
+            by_color: false,
+            color_marks: true,
+            color: 0,
+            check: true,
+            max_nodes: 5000,
+            min_detail: 1.0,
         }
     }
 }
 
 impl PlotterSettings {
-    /// The port path or the host the job goes to.
+    /// The port path, the printer or the host the job goes to.
     pub fn target(&self) -> String {
         match self.destination.usable() {
             Destination::Port => self.port.trim().to_string(),
             Destination::Network => self.host.trim().to_string(),
+            Destination::Printer => self.printer.trim().to_string(),
             Destination::File => String::new(),
         }
     }
@@ -100,12 +208,12 @@ impl Default for LaserSettings {
 }
 
 impl LaserSettings {
-    /// The port path or the host the program goes to.
+    /// The port path or the host the program goes to (never a printer).
     pub fn target(&self) -> String {
         match self.destination.usable() {
             Destination::Port => self.port.trim().to_string(),
             Destination::Network => self.host.trim().to_string(),
-            Destination::File => String::new(),
+            Destination::File | Destination::Printer => String::new(),
         }
     }
 }
@@ -275,7 +383,15 @@ pub struct Job {
     /// The outlines in cut order (page space).
     pub cuts: Vec<BezPath>,
     pub moves: Vec<(Point, Point)>,
+    /// Cut colour by colour: the colour cut now (its place) and how many
+    /// the selection has.
+    pub color: Option<(usize, usize)>,
 }
+
+/// The colours of objects cut colour by colour, by what shows on screen
+/// (8 bits a channel): each colour once, in stacking order, with the
+/// outlines of its objects.
+pub type CutColors = Vec<([u8; 3], Vec<Vec<BezPath>>)>;
 
 /// The inverse of `t`, when it has one.
 fn invert(t: Affine) -> Option<Affine> {
@@ -389,9 +505,14 @@ impl App {
     /// bottom-left corner.
     pub fn tracecut_job(&self, s: &PlotterSettings) -> Job {
         let ids = self.tracecut_targets();
-        let outlines = self.tracecut_outlines(&ids);
+        let (outlines, area, color) = if s.by_color {
+            self.tracecut_color_job(s)
+        } else {
+            (self.tracecut_outlines(&ids), None, None)
+        };
         let all: Vec<BezPath> = outlines.iter().flatten().cloned().collect();
-        let corner = bounds_of(&all)
+        let corner = area
+            .or_else(|| bounds_of(&all))
             .map(|b| Point::new(b.x0, b.y0))
             .unwrap_or(Point::ZERO);
         let cuts: Vec<BezPath> = if s.optimize {
@@ -419,9 +540,248 @@ impl App {
         } else {
             all.iter().flat_map(split_subpaths).collect()
         };
-        let plot = hpgl::plot(&cuts, &s.profile);
+        let plot = hpgl::plot_in(&cuts, &s.profile, area);
         let moves = moves_between(&cuts, corner);
-        Job { plot, cuts, moves }
+        Job {
+            plot,
+            cuts,
+            moves,
+            color,
+        }
+    }
+
+    /// The check before cutting: for each problem found, the objects of
+    /// the selection that have it (each of a group's members on its own;
+    /// locked ones left out).
+    pub fn tracecut_check(&self, s: &PlotterSettings) -> Vec<(Problem, Vec<ShapeId>)> {
+        fn walk(app: &App, sh: &Shape, s: &PlotterSettings, found: &mut [Vec<ShapeId>; 4]) {
+            if sh.locked {
+                return;
+            }
+            if let ShapeKind::Group { children } = &sh.kind {
+                for c in children {
+                    walk(app, c, s, found);
+                }
+                return;
+            }
+            if matches!(sh.kind, ShapeKind::Text { .. }) {
+                found[2].push(sh.id);
+                return;
+            }
+            let Some(on_page) = app.doc().shape_on_page(sh.id) else {
+                return;
+            };
+            let paths = tracedraw_tracecut::outlines(&on_page);
+            if paths.is_empty() {
+                return;
+            }
+            if paths.iter().any(|p| !all_closed(p)) {
+                found[0].push(sh.id);
+            }
+            if node_count(&paths) > s.max_nodes {
+                found[1].push(sh.id);
+            }
+            let min = s.min_detail;
+            if min > 0.0 && paths.iter().flat_map(split_subpaths).any(|p| is_small(&p, min)) {
+                found[3].push(sh.id);
+            }
+        }
+        let doc = self.doc();
+        let mut found: [Vec<ShapeId>; 4] = Default::default();
+        for id in self.tracecut_targets() {
+            if let Some(sh) = doc.find_shape(id) {
+                walk(self, sh, s, &mut found);
+            }
+        }
+        Problem::ALL
+            .into_iter()
+            .zip(found)
+            .filter(|(_, ids)| !ids.is_empty())
+            .collect()
+    }
+
+    /// Fix `problem` in the selection, in one undo step: close the open
+    /// curves, reduce the nodes of the dense ones, make the text curves,
+    /// delete the details too small (an object all of them goes; a curve
+    /// loses those subpaths). Shapes that are not curves are left as they
+    /// are. Returns whether anything changed; the status line says what.
+    pub fn tracecut_fix(&mut self, problem: Problem, s: &PlotterSettings) -> bool {
+        let ids = self
+            .tracecut_check(s)
+            .into_iter()
+            .find(|(p, _)| *p == problem)
+            .map(|(_, ids)| ids)
+            .unwrap_or_default();
+        if problem == Problem::Text {
+            let shapes: Vec<Shape> = ids
+                .iter()
+                .filter_map(|id| self.doc().find_shape(*id).cloned())
+                .collect();
+            let before = self.engine.revision();
+            self.convert_shapes_to_curves(shapes, true);
+            let changed = self.engine.revision() != before;
+            if changed {
+                self.status = trf("tracecut.check_fixed", &[("n", &ids.len().to_string())]);
+            }
+            return changed;
+        }
+        let doc = self.doc();
+        let mut cmds = Vec::new();
+        let mut gone = Vec::new();
+        for id in &ids {
+            let Some(own) = doc.find_shape(*id) else {
+                continue;
+            };
+            let Some(on_page) = doc.shape_on_page(*id) else {
+                continue;
+            };
+            let path = match (&own.kind, problem) {
+                (ShapeKind::Path { path, .. }, Problem::Open) => closed_path(path),
+                (ShapeKind::Path { .. }, Problem::Dense) => {
+                    let Some(inv) = invert(on_page.transform) else {
+                        continue;
+                    };
+                    let page = on_page.page_path();
+                    let fewer = tracedraw_core::nodes::reduce_nodes(&page, REDUCE_TOLERANCE);
+                    if fewer.elements().len() >= page.elements().len() {
+                        continue;
+                    }
+                    inv * fewer
+                }
+                (kind, Problem::Small) => {
+                    let parts: Vec<BezPath> = tracedraw_tracecut::outlines(&on_page)
+                        .iter()
+                        .flat_map(split_subpaths)
+                        .collect();
+                    if parts.iter().all(|p| is_small(p, s.min_detail)) {
+                        gone.push(*id);
+                        continue;
+                    }
+                    if !matches!(kind, ShapeKind::Path { .. }) {
+                        continue;
+                    }
+                    let Some(inv) = invert(on_page.transform) else {
+                        continue;
+                    };
+                    let mut kept = BezPath::new();
+                    for p in split_subpaths(&on_page.page_path()) {
+                        if !is_small(&p, s.min_detail) {
+                            kept.extend(p.elements().iter().copied());
+                        }
+                    }
+                    inv * kept
+                }
+                _ => continue,
+            };
+            let closed = match &own.kind {
+                ShapeKind::Path { closed, .. } => *closed || problem == Problem::Open,
+                _ => continue,
+            };
+            cmds.push(Command::SetShapeKind {
+                shape: *id,
+                kind: ShapeKind::Path { path, closed },
+            });
+        }
+        let n = cmds.len() + gone.len();
+        if !gone.is_empty() {
+            cmds.push(Command::DeleteShapes { shapes: gone });
+        }
+        if cmds.is_empty() {
+            self.status = tr("tracecut.check_not_fixed");
+            return false;
+        }
+        let label = match problem {
+            Problem::Open => "Close Outlines",
+            Problem::Dense => "Reduce Nodes",
+            Problem::Small => "Delete Small Details",
+            Problem::Text => "Convert To Curves",
+        };
+        match self.engine.run_batch(label, &cmds) {
+            Ok(_) => {
+                let doc = self.doc();
+                let left: Vec<ShapeId> = self
+                    .selection
+                    .iter()
+                    .copied()
+                    .filter(|id| doc.find_shape(*id).is_some())
+                    .collect();
+                self.selection = left;
+                self.status = trf("tracecut.check_fixed", &[("n", &n.to_string())]);
+                true
+            }
+            Err(e) => {
+                self.status = e.to_string();
+                false
+            }
+        }
+    }
+
+    /// The selection's objects by colour (fill, else outline; each of a
+    /// group's members by its own), for cutting colour by colour.
+    pub fn tracecut_colors(&self) -> CutColors {
+        fn walk(app: &App, s: &Shape, out: &mut CutColors) {
+            if let ShapeKind::Group { children } = &s.kind {
+                for c in children {
+                    walk(app, c, out);
+                }
+                return;
+            }
+            let Some(on_page) = app.doc().shape_on_page(s.id) else {
+                return;
+            };
+            let paths = tracedraw_tracecut::outlines(&on_page);
+            if paths.is_empty() {
+                return;
+            }
+            let key = object_color(s).to_rgb8();
+            match out.iter_mut().find(|(k, _)| *k == key) {
+                Some((_, list)) => list.push(paths),
+                None => out.push((key, vec![paths])),
+            }
+        }
+        let doc = self.doc();
+        let mut out = CutColors::new();
+        for id in self.tracecut_targets() {
+            if let Some(s) = doc.find_shape(id) {
+                walk(self, s, &mut out);
+            }
+        }
+        out
+    }
+
+    /// One colour of the selection as a job: its outlines (the shared
+    /// registration marks first, when asked for), the area all colours
+    /// are placed in, and which colour of how many it is.
+    #[allow(clippy::type_complexity)]
+    fn tracecut_color_job(
+        &self,
+        s: &PlotterSettings,
+    ) -> (Vec<Vec<BezPath>>, Option<Rect>, Option<(usize, usize)>) {
+        let colors = self.tracecut_colors();
+        let all: Vec<BezPath> = colors
+            .iter()
+            .flat_map(|(_, o)| o.iter().flatten())
+            .cloned()
+            .collect();
+        let Some(bounds) = bounds_of(&all) else {
+            return (Vec::new(), None, None);
+        };
+        let marks = if s.color_marks {
+            marks::registration_marks(bounds, &RegSpec::default())
+        } else {
+            Vec::new()
+        };
+        let area = bounds_of(&marks).map_or(bounds, |m| m.union(bounds));
+        let n = colors.len();
+        let at = s.color.min(n.saturating_sub(1));
+        let mut outlines = Vec::new();
+        if !marks.is_empty() {
+            outlines.push(marks);
+        }
+        if let Some((_, list)) = colors.into_iter().nth(at) {
+            outlines.extend(list);
+        }
+        (outlines, Some(area), Some((at, n)))
     }
 
     /// The test cut as a job.
@@ -455,11 +815,15 @@ impl App {
             dest => {
                 let target = s.target();
                 if target.is_empty() {
-                    self.status = tr("tracecut.no_target");
+                    self.status = tr(if dest == Destination::Printer {
+                        "tracecut.no_printer"
+                    } else {
+                        "tracecut.no_target"
+                    });
                     return;
                 }
                 self.status = trf("tracecut.sending", &[("to", &target)]);
-                crate::tracecut_send::start(dest, target, bytes, ctx);
+                crate::tracecut_send::start(dest, target, bytes, Some(s.serial), ctx);
             }
         }
     }
@@ -551,7 +915,7 @@ impl App {
                 if s.wait_ok {
                     crate::tracecut_send::start_gcode(dest, target, gcode, ctx);
                 } else {
-                    crate::tracecut_send::start(dest, target, gcode.into_bytes(), ctx);
+                    crate::tracecut_send::start(dest, target, gcode.into_bytes(), None, ctx);
                 }
             }
         }
@@ -648,7 +1012,16 @@ impl App {
         if job.plot.outlines == 0 {
             return tr("tracecut.nothing_to_cut");
         }
-        trf(
+        let colour = job
+            .color
+            .map(|(at, n)| {
+                trf(
+                    "tracecut.color_of",
+                    &[("n", &(at + 1).to_string()), ("of", &n.to_string())],
+                ) + " "
+            })
+            .unwrap_or_default();
+        colour + &trf(
             "tracecut.job_summary",
             &[
                 ("n", &job.plot.outlines.to_string()),
@@ -1596,6 +1969,210 @@ mod tests {
         assert!(children
             .iter()
             .all(|s| s.fill == Fill::Solid(Color::BLACK) && s.stroke.is_none()));
+    }
+
+    fn fill(app: &mut App, id: ShapeId, r: f32, g: f32, b: f32) {
+        app.engine
+            .run(&Command::SetFill {
+                shapes: vec![id],
+                fill: Fill::Solid(Color::Rgb { r, g, b }),
+            })
+            .expect("fill");
+    }
+
+    fn curve(app: &mut App, path: BezPath, closed: bool) -> ShapeId {
+        app.new_shape(ShapeKind::Path { path, closed }).expect("curve")
+    }
+
+    /// The check before cutting finds open outlines, too many nodes, text
+    /// and details too small, and Fix mends each in one undo step.
+    #[test]
+    fn the_check_before_cutting_finds_and_fixes_each_problem() {
+        let mut app = App::headless();
+        let s = PlotterSettings {
+            max_nodes: 50,
+            min_detail: 1.0,
+            ..Default::default()
+        };
+        // An open curve.
+        let mut line = BezPath::new();
+        line.move_to((0.0, 0.0));
+        line.line_to((20.0, 0.0));
+        line.line_to((20.0, 20.0));
+        let open = curve(&mut app, line, false);
+        // A closed curve of 200 nodes, nearly all on straight sides.
+        let mut many = BezPath::new();
+        many.move_to((40.0, 0.0));
+        for i in 1..=100 {
+            many.line_to((40.0 + f64::from(i) * 0.2, 0.0));
+        }
+        for i in 1..=100 {
+            many.line_to((60.0, f64::from(i) * 0.2));
+        }
+        many.close_path();
+        let dense = curve(&mut app, many, true);
+        // A tiny square, and a curve with a tiny hole beside a big one.
+        let tiny = rect(&mut app, 80.0, 0.0, 0.5, 0.5);
+        let mut holes = BezPath::new();
+        holes.move_to((100.0, 0.0));
+        holes.line_to((120.0, 0.0));
+        holes.line_to((120.0, 20.0));
+        holes.close_path();
+        holes.move_to((110.0, 2.0));
+        holes.line_to((110.4, 2.0));
+        holes.line_to((110.4, 2.4));
+        holes.close_path();
+        let speck = curve(&mut app, holes, true);
+        let text = app
+            .new_shape(ShapeKind::Text {
+                spans: vec![tracedraw_core::TextSpan::new("Cut", "sans-serif", 24.0)],
+                origin: Point::new(0.0, 60.0),
+                frame: None,
+                align: tracedraw_core::TextAlign::Left,
+                para: Default::default(),
+                on_path: None,
+            })
+            .expect("text");
+        let fine = rect(&mut app, 0.0, 100.0, 30.0, 30.0);
+        app.select(vec![open, dense, tiny, speck, text, fine]);
+
+        let found = app.tracecut_check(&s);
+        let of = |p: Problem| {
+            found
+                .iter()
+                .find(|(q, _)| *q == p)
+                .map(|(_, ids)| ids.clone())
+                .unwrap_or_default()
+        };
+        assert_eq!(of(Problem::Open), vec![open]);
+        assert_eq!(of(Problem::Dense), vec![dense]);
+        assert_eq!(of(Problem::Text), vec![text]);
+        assert_eq!(of(Problem::Small), vec![tiny, speck]);
+        // Off limits find nothing of their kind.
+        let lax = PlotterSettings {
+            max_nodes: 1000,
+            min_detail: 0.0,
+            ..s.clone()
+        };
+        let none: Vec<Problem> = app.tracecut_check(&lax).iter().map(|(p, _)| *p).collect();
+        assert_eq!(none, vec![Problem::Open, Problem::Text]);
+
+        let steps = undo_len(&app);
+        assert!(app.tracecut_fix(Problem::Open, &s));
+        assert_eq!(undo_len(&app), steps + 1);
+        let ShapeKind::Path { path, closed } = &app.doc().find_shape(open).expect("open").kind else {
+            panic!("a curve");
+        };
+        assert!(*closed && all_closed(path));
+
+        assert!(app.tracecut_fix(Problem::Dense, &s));
+        let ShapeKind::Path { path, .. } = &app.doc().find_shape(dense).expect("dense").kind else {
+            panic!("a curve");
+        };
+        assert!(node_count(std::slice::from_ref(path)) < 10, "{path:?}");
+        let b = path.bounding_box();
+        assert!((b.x0 - 40.0).abs() < 0.1 && (b.x1 - 60.0).abs() < 0.1 && (b.y1 - 20.0).abs() < 0.1);
+
+        assert!(app.tracecut_fix(Problem::Small, &s));
+        assert!(app.doc().find_shape(tiny).is_none());
+        assert!(!app.selection.contains(&tiny));
+        let ShapeKind::Path { path, .. } = &app.doc().find_shape(speck).expect("speck").kind else {
+            panic!("a curve");
+        };
+        assert_eq!(split_subpaths(path).len(), 1);
+        assert!(path.bounding_box().width() > 19.0);
+
+        let left: Vec<Problem> = app.tracecut_check(&s).iter().map(|(p, _)| *p).collect();
+        assert!(!left.contains(&Problem::Open) && !left.contains(&Problem::Dense));
+        assert!(!left.contains(&Problem::Small));
+        // Nothing left to fix says so.
+        assert!(!app.tracecut_fix(Problem::Open, &s));
+        assert_eq!(app.status, tr("tracecut.check_not_fixed"));
+        // The text, made curves, is no longer text (where a font is there
+        // to draw it).
+        app.tracecut_fix(Problem::Text, &s);
+        if !matches!(app.doc().find_shape(text).map(|t| &t.kind), Some(ShapeKind::Text { .. })) {
+            assert!(!app
+                .tracecut_check(&s)
+                .iter()
+                .any(|(p, _)| *p == Problem::Text));
+        }
+    }
+
+    /// Colour by colour: a group's members go by their own colour, each
+    /// colour is a job of its own placed in the same area, and the
+    /// registration marks are cut with every colour.
+    #[test]
+    fn colours_are_cut_one_at_a_time_in_one_place_with_shared_marks() {
+        let mut app = App::headless();
+        let a = rect(&mut app, 0.0, 0.0, 10.0, 10.0);
+        let b = rect(&mut app, 50.0, 0.0, 10.0, 10.0);
+        let c = rect(&mut app, 20.0, 40.0, 10.0, 10.0);
+        fill(&mut app, a, 1.0, 0.0, 0.0);
+        fill(&mut app, b, 0.0, 0.0, 1.0);
+        fill(&mut app, c, 1.0, 0.0, 0.0);
+        app.select(vec![a, b]);
+        app.group_selection();
+        let g = app.selection[0];
+        app.select(vec![g, c]);
+        let colors = app.tracecut_colors();
+        assert_eq!(colors.len(), 2);
+        assert_eq!(colors[0].0, [255, 0, 0]);
+        assert_eq!(colors[0].1.len(), 2);
+        assert_eq!(colors[1].0, [0, 0, 255]);
+        assert_eq!(colors[1].1.len(), 1);
+
+        let mut s = PlotterSettings {
+            profile: Profile {
+                knife_offset: 0.0,
+                overcut: 0.0,
+                ..Default::default()
+            },
+            by_color: true,
+            color_marks: false,
+            ..Default::default()
+        };
+        let red = app.tracecut_job(&s);
+        assert_eq!(red.color, Some((0, 2)));
+        assert_eq!(red.plot.outlines, 2);
+        s.color = 1;
+        let blue = app.tracecut_job(&s);
+        assert_eq!(blue.color, Some((1, 2)));
+        assert_eq!(blue.plot.outlines, 1);
+        // Both are laid out in the whole selection's box, so the blue
+        // square is cut 50 mm in, where it is in the drawing.
+        for job in [&red, &blue] {
+            assert!((job.plot.width - 60.0).abs() < 1e-6, "{}", job.plot.width);
+            assert!((job.plot.height - 50.0).abs() < 1e-6, "{}", job.plot.height);
+        }
+        assert!(blue.plot.text.contains("2000,"), "{}", blue.plot.text);
+        // A colour past the last is the last.
+        s.color = 9;
+        assert_eq!(app.tracecut_job(&s).color, Some((1, 2)));
+        assert!(app
+            .tracecut_job_summary(&blue)
+            .starts_with(&trf("tracecut.color_of", &[("n", "2"), ("of", "2")])));
+
+        // The marks come first in every colour, at the same places, and
+        // the box takes them in.
+        s.color_marks = true;
+        s.color = 0;
+        let red = app.tracecut_job(&s);
+        s.color = 1;
+        let blue = app.tracecut_job(&s);
+        let n = marks::registration_marks(Rect::new(0.0, 0.0, 60.0, 50.0), &RegSpec::default()).len();
+        assert!(n > 0);
+        assert_eq!(red.plot.outlines, n + 2);
+        assert_eq!(blue.plot.outlines, n + 1);
+        assert_eq!(red.cuts[..n], blue.cuts[..n]);
+        assert_eq!(red.plot.width, blue.plot.width);
+        assert!(red.plot.width > 60.0);
+
+        // Off, the selection is one job as before.
+        s.by_color = false;
+        let all = app.tracecut_job(&s);
+        assert_eq!(all.color, None);
+        assert_eq!(all.plot.outlines, 3);
     }
 
     /// #2098: with a bleed and Merge, a group of two overlapping

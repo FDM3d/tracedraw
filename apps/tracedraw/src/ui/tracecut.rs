@@ -174,6 +174,38 @@ fn tool_pane(app: &mut App, ui: &mut Ui, st: &mut TraceCutState, width: f32) -> 
             st.laser_keys_of = Some(of);
         }
     }
+    if st.tool == ToolId::PlotterOutput && st.settings.plotter.by_color {
+        // The colours of the selection, found again only when the drawing
+        // or the selection changes.
+        let of = (app.engine.revision(), app.tracecut_targets());
+        if st.cut_colors_of.as_ref() != Some(&of) {
+            st.cut_colors = app
+                .tracecut_colors()
+                .iter()
+                .map(|(c, list)| (*c, list.len()))
+                .collect();
+            st.cut_colors_of = Some(of);
+        }
+    }
+    if st.tool == ToolId::PlotterOutput && st.settings.plotter.check {
+        // The check before cutting, run again only when the drawing, the
+        // selection or its limits change.
+        let p = &st.settings.plotter;
+        let of = (
+            app.engine.revision(),
+            app.tracecut_targets(),
+            p.max_nodes,
+            p.min_detail,
+        );
+        if st.cut_problems_of.as_ref() != Some(&of) {
+            st.cut_problems = app
+                .tracecut_check(p)
+                .into_iter()
+                .map(|(problem, ids)| (problem, ids.len()))
+                .collect();
+            st.cut_problems_of = Some(of);
+        }
+    }
     let before = st.settings.clone();
     // A long list of settings scrolls; the preview keeps its room.
     let max_h = (ui.available_height() * 0.5).max(120.0);
@@ -216,6 +248,22 @@ fn tool_pane(app: &mut App, ui: &mut Ui, st: &mut TraceCutState, width: f32) -> 
         Some(Action::LaserDxf) => {
             let s = st.settings.laser.clone();
             app.tracecut_laser_dxf(&s);
+        }
+        Some(Action::CheckSelect(problem)) => {
+            let s = st.settings.plotter.clone();
+            if let Some((_, ids)) = app
+                .tracecut_check(&s)
+                .into_iter()
+                .find(|(p, _)| *p == problem)
+            {
+                app.select(ids);
+            }
+        }
+        Some(Action::CheckFix(problem)) => {
+            let s = st.settings.plotter.clone();
+            if app.tracecut_fix(problem, &s) {
+                st.worked = None;
+            }
         }
         None => {}
     }
