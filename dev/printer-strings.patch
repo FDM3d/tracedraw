@@ -1,0 +1,344 @@
+diff --git a/apps/tracedraw/lang/ar.toml b/apps/tracedraw/lang/ar.toml
+index 83a6ed4..2b7c8ee 100644
+--- a/apps/tracedraw/lang/ar.toml
++++ b/apps/tracedraw/lang/ar.toml
+@@ -9607,2 +9607,10 @@ tracecut.dest_network = "الشبكة" # mt
+ tracecut.dest_network_desc = "موافق يرسل العمل عبر الشبكة إلى المنفذ الخام للقاطعة (9100 ما لم تحدد غيره)." # mt
++tracecut.dest_printer = "طابعة" # mt
++tracecut.dest_printer_desc = "يرسل موافق المهمة إلى قاطعة مثبتة كطابعة، كبيانات خام عبر قائمة انتظار الطباعة." # mt
++tracecut.printer = "الطابعة" # mt
++tracecut.printer_desc = "القاطعة كما يعرضها النظام بين طابعاته." # mt
++tracecut.printer_none = "اختر طابعة" # mt
++tracecut.printers_looking = "جارٍ البحث عن الطابعات..." # mt
++tracecut.printers_none = "لم يُعثر على طابعات" # mt
++tracecut.no_printer = "اختر طابعة القاطعة أولًا." # mt
+ tracecut.port = "مسار المنفذ" # mt
+diff --git a/apps/tracedraw/lang/bn.toml b/apps/tracedraw/lang/bn.toml
+index 8bb5335..8c897ab 100644
+--- a/apps/tracedraw/lang/bn.toml
++++ b/apps/tracedraw/lang/bn.toml
+@@ -9607,2 +9607,10 @@ tracecut.dest_network = "নেটওয়ার্ক" # mt
+ tracecut.dest_network_desc = "OK কাজটি নেটওয়ার্কে কাটারের র পোর্টে পাঠায় (অন্যটি না দিলে 9100)।" # mt
++tracecut.dest_printer = "প্রিন্টার" # mt
++tracecut.dest_printer_desc = "ঠিক আছে কাজটি প্রিন্টার হিসেবে ইনস্টল করা কাটারে, প্রিন্ট সারির মাধ্যমে কাঁচা ডেটা হিসেবে পাঠায়।" # mt
++tracecut.printer = "প্রিন্টার" # mt
++tracecut.printer_desc = "কাটার, সিস্টেম যেভাবে তার প্রিন্টারগুলোর মধ্যে দেখায়।" # mt
++tracecut.printer_none = "প্রিন্টার বেছে নিন" # mt
++tracecut.printers_looking = "প্রিন্টার খোঁজা হচ্ছে..." # mt
++tracecut.printers_none = "কোনো প্রিন্টার পাওয়া যায়নি" # mt
++tracecut.no_printer = "আগে কাটারের প্রিন্টার বেছে নিন।" # mt
+ tracecut.port = "পোর্ট পথ" # mt
+diff --git a/apps/tracedraw/lang/cs.toml b/apps/tracedraw/lang/cs.toml
+index e92e109..f3765f2 100644
+--- a/apps/tracedraw/lang/cs.toml
++++ b/apps/tracedraw/lang/cs.toml
+@@ -9607,2 +9607,10 @@ tracecut.dest_network = "Síť" # mt
+ tracecut.dest_network_desc = "OK pošle práci po síti na surový port řezačky (9100, pokud nezadáte jiný)." # mt
++tracecut.dest_printer = "Tiskárna" # mt
++tracecut.dest_printer_desc = "OK odešle úlohu do plotteru nainstalovaného jako tiskárna, jako surová data přes tiskovou frontu." # mt
++tracecut.printer = "Tiskárna" # mt
++tracecut.printer_desc = "Plotter tak, jak ho systém uvádí mezi tiskárnami." # mt
++tracecut.printer_none = "Vyberte tiskárnu" # mt
++tracecut.printers_looking = "Hledání tiskáren..." # mt
++tracecut.printers_none = "Nenalezeny žádné tiskárny" # mt
++tracecut.no_printer = "Nejprve vyberte tiskárnu plotteru." # mt
+ tracecut.port = "Cesta k portu" # mt
+diff --git a/apps/tracedraw/lang/de.toml b/apps/tracedraw/lang/de.toml
+index 558311d..02e4992 100644
+--- a/apps/tracedraw/lang/de.toml
++++ b/apps/tracedraw/lang/de.toml
+@@ -9607,2 +9607,10 @@ tracecut.dest_network = "Netzwerk" # mt
+ tracecut.dest_network_desc = "OK sendet den Auftrag über das Netzwerk an den Rohdaten-Port des Plotters (9100, wenn nicht anders angegeben)." # mt
++tracecut.dest_printer = "Drucker" # mt
++tracecut.dest_printer_desc = "OK sendet den Auftrag an einen als Drucker installierten Plotter, als Rohdaten über die Druckwarteschlange." # mt
++tracecut.printer = "Drucker" # mt
++tracecut.printer_desc = "Der Plotter, wie das System ihn unter seinen Druckern führt." # mt
++tracecut.printer_none = "Drucker wählen" # mt
++tracecut.printers_looking = "Drucker werden gesucht..." # mt
++tracecut.printers_none = "Keine Drucker gefunden" # mt
++tracecut.no_printer = "Wählen Sie zuerst den Drucker des Plotters." # mt
+ tracecut.port = "Anschlusspfad" # mt
+diff --git a/apps/tracedraw/lang/en.toml b/apps/tracedraw/lang/en.toml
+index 7d2c95e..2bde64a 100644
+--- a/apps/tracedraw/lang/en.toml
++++ b/apps/tracedraw/lang/en.toml
+@@ -9617,2 +9617,10 @@ tracecut.dest_network = "Network"
+ tracecut.dest_network_desc = "OK sends the job over the network to the cutter's raw port (9100 unless you give another)."
++tracecut.dest_printer = "Printer"
++tracecut.dest_printer_desc = "OK sends the job to a cutter installed as a printer, through the print queue as raw data."
++tracecut.printer = "Printer"
++tracecut.printer_desc = "The cutter as the system lists it among its printers."
++tracecut.printer_none = "Choose a printer"
++tracecut.printers_looking = "Looking for printers..."
++tracecut.printers_none = "No printers found"
++tracecut.no_printer = "Choose the cutter's printer first."
+ tracecut.port = "Port path"
+diff --git a/apps/tracedraw/lang/eo.toml b/apps/tracedraw/lang/eo.toml
+index 4d3ffc6..6a804ad 100644
+--- a/apps/tracedraw/lang/eo.toml
++++ b/apps/tracedraw/lang/eo.toml
+@@ -9633,2 +9633,10 @@ tracecut.dest_network = "Reto" # mt
+ tracecut.dest_network_desc = "Bone sendas la laboron per la reto al la kruda pordo de la desegnilo (9100, krom se vi indikas alian)." # mt
++tracecut.dest_printer = "Presilo" # mt
++tracecut.dest_printer_desc = "Bone sendas la laboron al tranĉilo instalita kiel presilo, kiel krudaj datumoj tra la presvico." # mt
++tracecut.printer = "Presilo" # mt
++tracecut.printer_desc = "La tranĉilo kiel la sistemo listigas ĝin inter siaj presiloj." # mt
++tracecut.printer_none = "Elektu presilon" # mt
++tracecut.printers_looking = "Serĉante presilojn..." # mt
++tracecut.printers_none = "Neniu presilo trovita" # mt
++tracecut.no_printer = "Unue elektu la presilon de la tranĉilo." # mt
+ tracecut.port = "Porda vojo" # mt
+diff --git a/apps/tracedraw/lang/es.toml b/apps/tracedraw/lang/es.toml
+index 60283b1..eff8066 100644
+--- a/apps/tracedraw/lang/es.toml
++++ b/apps/tracedraw/lang/es.toml
+@@ -9607,2 +9607,10 @@ tracecut.dest_network = "Red" # mt
+ tracecut.dest_network_desc = "Aceptar envía el trabajo por la red al puerto raw del plóter (9100 salvo que indique otro)." # mt
++tracecut.dest_printer = "Impresora" # mt
++tracecut.dest_printer_desc = "Aceptar envía el trabajo a un plóter instalado como impresora, como datos sin procesar por la cola de impresión." # mt
++tracecut.printer = "Impresora" # mt
++tracecut.printer_desc = "El plóter tal como el sistema lo lista entre sus impresoras." # mt
++tracecut.printer_none = "Elige una impresora" # mt
++tracecut.printers_looking = "Buscando impresoras..." # mt
++tracecut.printers_none = "No se encontraron impresoras" # mt
++tracecut.no_printer = "Elige primero la impresora del plóter." # mt
+ tracecut.port = "Ruta del puerto" # mt
+diff --git a/apps/tracedraw/lang/fr.toml b/apps/tracedraw/lang/fr.toml
+index 2717a80..efaae34 100644
+--- a/apps/tracedraw/lang/fr.toml
++++ b/apps/tracedraw/lang/fr.toml
+@@ -9607,2 +9607,10 @@ tracecut.dest_network = "Réseau" # mt
+ tracecut.dest_network_desc = "OK envoie le travail par le réseau au port brut du traceur (9100 sauf autre indication)." # mt
++tracecut.dest_printer = "Imprimante" # mt
++tracecut.dest_printer_desc = "OK envoie la tâche à un plotter installé comme imprimante, en données brutes par la file d'impression." # mt
++tracecut.printer = "Imprimante" # mt
++tracecut.printer_desc = "Le plotter tel que le système le liste parmi ses imprimantes." # mt
++tracecut.printer_none = "Choisir une imprimante" # mt
++tracecut.printers_looking = "Recherche des imprimantes..." # mt
++tracecut.printers_none = "Aucune imprimante trouvée" # mt
++tracecut.no_printer = "Choisissez d'abord l'imprimante du plotter." # mt
+ tracecut.port = "Chemin du port" # mt
+diff --git a/apps/tracedraw/lang/hi.toml b/apps/tracedraw/lang/hi.toml
+index f6d5f49..fec9e12 100644
+--- a/apps/tracedraw/lang/hi.toml
++++ b/apps/tracedraw/lang/hi.toml
+@@ -9607,2 +9607,10 @@ tracecut.dest_network = "नेटवर्क" # mt
+ tracecut.dest_network_desc = "OK काम को नेटवर्क पर कटर के रॉ पोर्ट पर भेजता है (दूसरा न दें तो 9100)।" # mt
++tracecut.dest_printer = "प्रिंटर" # mt
++tracecut.dest_printer_desc = "OK काम को प्रिंटर के रूप में इंस्टॉल किए गए कटर को, प्रिंट कतार से कच्चे डेटा के रूप में भेजता है।" # mt
++tracecut.printer = "प्रिंटर" # mt
++tracecut.printer_desc = "कटर, जैसा सिस्टम उसे अपने प्रिंटरों में दिखाता है।" # mt
++tracecut.printer_none = "प्रिंटर चुनें" # mt
++tracecut.printers_looking = "प्रिंटर खोजे जा रहे हैं..." # mt
++tracecut.printers_none = "कोई प्रिंटर नहीं मिला" # mt
++tracecut.no_printer = "पहले कटर का प्रिंटर चुनें।" # mt
+ tracecut.port = "पोर्ट पथ" # mt
+diff --git a/apps/tracedraw/lang/id.toml b/apps/tracedraw/lang/id.toml
+index 06b41d4..969760d 100644
+--- a/apps/tracedraw/lang/id.toml
++++ b/apps/tracedraw/lang/id.toml
+@@ -9607,2 +9607,10 @@ tracecut.dest_network = "Jaringan" # mt
+ tracecut.dest_network_desc = "OK mengirim pekerjaan lewat jaringan ke port mentah pemotong (9100 kecuali Anda beri yang lain)." # mt
++tracecut.dest_printer = "Printer" # mt
++tracecut.dest_printer_desc = "OK mengirim pekerjaan ke pemotong yang dipasang sebagai printer, sebagai data mentah melalui antrean cetak." # mt
++tracecut.printer = "Printer" # mt
++tracecut.printer_desc = "Pemotong seperti yang dicantumkan sistem di antara printernya." # mt
++tracecut.printer_none = "Pilih printer" # mt
++tracecut.printers_looking = "Mencari printer..." # mt
++tracecut.printers_none = "Tidak ada printer" # mt
++tracecut.no_printer = "Pilih dulu printer pemotong." # mt
+ tracecut.port = "Jalur port" # mt
+diff --git a/apps/tracedraw/lang/it.toml b/apps/tracedraw/lang/it.toml
+index 851a88b..7ec5f29 100644
+--- a/apps/tracedraw/lang/it.toml
++++ b/apps/tracedraw/lang/it.toml
+@@ -9607,2 +9607,10 @@ tracecut.dest_network = "Rete" # mt
+ tracecut.dest_network_desc = "OK invia il lavoro in rete alla porta raw del plotter (9100 salvo diversa indicazione)." # mt
++tracecut.dest_printer = "Stampante" # mt
++tracecut.dest_printer_desc = "OK invia il lavoro a un plotter installato come stampante, come dati grezzi tramite la coda di stampa." # mt
++tracecut.printer = "Stampante" # mt
++tracecut.printer_desc = "Il plotter come il sistema lo elenca tra le sue stampanti." # mt
++tracecut.printer_none = "Scegli una stampante" # mt
++tracecut.printers_looking = "Ricerca delle stampanti..." # mt
++tracecut.printers_none = "Nessuna stampante trovata" # mt
++tracecut.no_printer = "Scegli prima la stampante del plotter." # mt
+ tracecut.port = "Percorso porta" # mt
+diff --git a/apps/tracedraw/lang/ja.toml b/apps/tracedraw/lang/ja.toml
+index 36b9354..cbc2f59 100644
+--- a/apps/tracedraw/lang/ja.toml
++++ b/apps/tracedraw/lang/ja.toml
+@@ -9607,2 +9607,10 @@ tracecut.dest_network = "ネットワーク" # mt
+ tracecut.dest_network_desc = "OK でジョブをネットワーク経由でカッターの RAW ポート（指定がなければ 9100）へ送ります。" # mt
++tracecut.dest_printer = "プリンター" # mt
++tracecut.dest_printer_desc = "OK で、プリンターとしてインストールされたカッターへ、印刷キューを通して生データのままジョブを送ります。" # mt
++tracecut.printer = "プリンター" # mt
++tracecut.printer_desc = "システムのプリンター一覧に表示されるカッター。" # mt
++tracecut.printer_none = "プリンターを選択" # mt
++tracecut.printers_looking = "プリンターを検索しています..." # mt
++tracecut.printers_none = "プリンターが見つかりません" # mt
++tracecut.no_printer = "先にカッターのプリンターを選んでください。" # mt
+ tracecut.port = "ポートのパス" # mt
+diff --git a/apps/tracedraw/lang/lo.toml b/apps/tracedraw/lang/lo.toml
+index c4f5da6..903ba05 100644
+--- a/apps/tracedraw/lang/lo.toml
++++ b/apps/tracedraw/lang/lo.toml
+@@ -9617,2 +9617,10 @@ tracecut.dest_network = "ເຄືອຂ່າຍ"
+ tracecut.dest_network_desc = "ຕົກລົງ ຈະສົ່ງວຽກຜ່ານເຄືອຂ່າຍໄປຍັງພອດດິບ (raw port) ຂອງເຄື່ອງຕັດ (ຄ່າເລີ່ມຕົ້ນ 9100 ນອກຈາກທ່ານຈະລະບຸເລກອື່ນ)."
++tracecut.dest_printer = "ເຄື່ອງພິມ" # mt
++tracecut.dest_printer_desc = "ຕົກລົງ ຈະສົ່ງວຽກໄປຍັງເຄື່ອງຕັດທີ່ຕິດຕັ້ງເປັນເຄື່ອງພິມ ເປັນຂໍ້ມູນດິບຜ່ານຄິວການພິມ." # mt
++tracecut.printer = "ເຄື່ອງພິມ" # mt
++tracecut.printer_desc = "ເຄື່ອງຕັດຕາມທີ່ລະບົບສະແດງໃນລາຍການເຄື່ອງພິມ." # mt
++tracecut.printer_none = "ເລືອກເຄື່ອງພິມ" # mt
++tracecut.printers_looking = "ກຳລັງຊອກຫາເຄື່ອງພິມ..." # mt
++tracecut.printers_none = "ບໍ່ພົບເຄື່ອງພິມ" # mt
++tracecut.no_printer = "ເລືອກເຄື່ອງພິມຂອງເຄື່ອງຕັດກ່ອນ." # mt
+ tracecut.port = "ເສັ້ນທາງພອດ"
+diff --git a/apps/tracedraw/lang/nl.toml b/apps/tracedraw/lang/nl.toml
+index f9bf451..3c92512 100644
+--- a/apps/tracedraw/lang/nl.toml
++++ b/apps/tracedraw/lang/nl.toml
+@@ -9607,2 +9607,10 @@ tracecut.dest_network = "Netwerk" # mt
+ tracecut.dest_network_desc = "OK stuurt de opdracht via het netwerk naar de raw-poort van de snijder (9100 tenzij anders opgegeven)." # mt
++tracecut.dest_printer = "Printer" # mt
++tracecut.dest_printer_desc = "OK stuurt de taak naar een plotter die als printer is geïnstalleerd, als ruwe gegevens via de afdrukwachtrij." # mt
++tracecut.printer = "Printer" # mt
++tracecut.printer_desc = "De plotter zoals het systeem hem tussen zijn printers toont." # mt
++tracecut.printer_none = "Kies een printer" # mt
++tracecut.printers_looking = "Printers zoeken..." # mt
++tracecut.printers_none = "Geen printers gevonden" # mt
++tracecut.no_printer = "Kies eerst de printer van de plotter." # mt
+ tracecut.port = "Poortpad" # mt
+diff --git a/apps/tracedraw/lang/pl.toml b/apps/tracedraw/lang/pl.toml
+index ddd96ae..595eed0 100644
+--- a/apps/tracedraw/lang/pl.toml
++++ b/apps/tracedraw/lang/pl.toml
+@@ -9607,2 +9607,10 @@ tracecut.dest_network = "Sieć" # mt
+ tracecut.dest_network_desc = "OK wysyła pracę przez sieć na surowy port plotera (9100, jeśli nie podasz innego)." # mt
++tracecut.dest_printer = "Drukarka" # mt
++tracecut.dest_printer_desc = "OK wysyła zadanie do plotera zainstalowanego jako drukarka, jako surowe dane przez kolejkę wydruku." # mt
++tracecut.printer = "Drukarka" # mt
++tracecut.printer_desc = "Ploter tak, jak system pokazuje go wśród drukarek." # mt
++tracecut.printer_none = "Wybierz drukarkę" # mt
++tracecut.printers_looking = "Szukanie drukarek..." # mt
++tracecut.printers_none = "Nie znaleziono drukarek" # mt
++tracecut.no_printer = "Najpierw wybierz drukarkę plotera." # mt
+ tracecut.port = "Ścieżka portu" # mt
+diff --git a/apps/tracedraw/lang/pt-BR.toml b/apps/tracedraw/lang/pt-BR.toml
+index 3664cc6..371dbae 100644
+--- a/apps/tracedraw/lang/pt-BR.toml
++++ b/apps/tracedraw/lang/pt-BR.toml
+@@ -9607,2 +9607,10 @@ tracecut.dest_network = "Rede" # mt
+ tracecut.dest_network_desc = "OK envia o trabalho pela rede à porta raw do plotter (9100, a menos que indique outra)." # mt
++tracecut.dest_printer = "Impressora" # mt
++tracecut.dest_printer_desc = "OK envia o trabalho para uma plotter instalada como impressora, como dados brutos pela fila de impressão." # mt
++tracecut.printer = "Impressora" # mt
++tracecut.printer_desc = "A plotter como o sistema a lista entre suas impressoras." # mt
++tracecut.printer_none = "Escolha uma impressora" # mt
++tracecut.printers_looking = "Procurando impressoras..." # mt
++tracecut.printers_none = "Nenhuma impressora encontrada" # mt
++tracecut.no_printer = "Escolha primeiro a impressora da plotter." # mt
+ tracecut.port = "Caminho da porta" # mt
+diff --git a/apps/tracedraw/lang/ru.toml b/apps/tracedraw/lang/ru.toml
+index e8ddcbd..b3470b6 100644
+--- a/apps/tracedraw/lang/ru.toml
++++ b/apps/tracedraw/lang/ru.toml
+@@ -9607,2 +9607,10 @@ tracecut.dest_network = "Сеть" # mt
+ tracecut.dest_network_desc = "OK отправляет работу по сети на «сырой» порт плоттера (9100, если не указан другой)." # mt
++tracecut.dest_printer = "Принтер" # mt
++tracecut.dest_printer_desc = "OK отправляет задание на плоттер, установленный как принтер, необработанными данными через очередь печати." # mt
++tracecut.printer = "Принтер" # mt
++tracecut.printer_desc = "Плоттер так, как система показывает его среди принтеров." # mt
++tracecut.printer_none = "Выберите принтер" # mt
++tracecut.printers_looking = "Поиск принтеров..." # mt
++tracecut.printers_none = "Принтеры не найдены" # mt
++tracecut.no_printer = "Сначала выберите принтер плоттера." # mt
+ tracecut.port = "Путь к порту" # mt
+diff --git a/apps/tracedraw/lang/tr.toml b/apps/tracedraw/lang/tr.toml
+index b0fde41..391d797 100644
+--- a/apps/tracedraw/lang/tr.toml
++++ b/apps/tracedraw/lang/tr.toml
+@@ -9607,2 +9607,10 @@ tracecut.dest_network = "Ağ" # mt
+ tracecut.dest_network_desc = "Tamam işi ağ üzerinden kesicinin ham bağlantı noktasına gönderir (başka verilmezse 9100)." # mt
++tracecut.dest_printer = "Yazıcı" # mt
++tracecut.dest_printer_desc = "Tamam işi yazıcı olarak kurulu kesiciye, yazdırma kuyruğu üzerinden ham veri olarak gönderir." # mt
++tracecut.printer = "Yazıcı" # mt
++tracecut.printer_desc = "Kesici, sistemin onu yazıcıları arasında gösterdiği adıyla." # mt
++tracecut.printer_none = "Bir yazıcı seçin" # mt
++tracecut.printers_looking = "Yazıcılar aranıyor..." # mt
++tracecut.printers_none = "Yazıcı bulunamadı" # mt
++tracecut.no_printer = "Önce kesicinin yazıcısını seçin." # mt
+ tracecut.port = "Bağlantı noktası yolu" # mt
+diff --git a/apps/tracedraw/lang/uk.toml b/apps/tracedraw/lang/uk.toml
+index fc805f0..c3502da 100644
+--- a/apps/tracedraw/lang/uk.toml
++++ b/apps/tracedraw/lang/uk.toml
+@@ -8611,2 +8611,10 @@ tracecut.dest_network = "Мережа" # mt
+ tracecut.dest_network_desc = "OK sends the job over the network to the cutter's raw port (9100 unless you give another)." # review
++tracecut.dest_printer = "Printer" # review
++tracecut.dest_printer_desc = "OK sends the job to a cutter installed as a printer, through the print queue as raw data." # review
++tracecut.printer = "Printer" # review
++tracecut.printer_desc = "The cutter as the system lists it among its printers." # review
++tracecut.printer_none = "Choose a printer" # review
++tracecut.printers_looking = "Looking for printers..." # review
++tracecut.printers_none = "No printers found" # review
++tracecut.no_printer = "Choose the cutter's printer first." # review
+ tracecut.port = "Шлях до порту" # mt
+diff --git a/apps/tracedraw/lang/vi.toml b/apps/tracedraw/lang/vi.toml
+index 1fd06cf..5fc7815 100644
+--- a/apps/tracedraw/lang/vi.toml
++++ b/apps/tracedraw/lang/vi.toml
+@@ -9672,2 +9672,10 @@ tracecut.dest_network = "Mạng"
+ tracecut.dest_network_desc = "OK gửi công việc qua mạng tới cổng thô của máy cắt (9100 trừ khi bạn đưa ra cổng khác)."
++tracecut.dest_printer = "Máy in" # mt
++tracecut.dest_printer_desc = "OK gửi công việc tới máy cắt được cài đặt như máy in, dưới dạng dữ liệu thô qua hàng đợi in." # mt
++tracecut.printer = "Máy in" # mt
++tracecut.printer_desc = "Máy cắt như hệ thống liệt kê trong các máy in." # mt
++tracecut.printer_none = "Chọn máy in" # mt
++tracecut.printers_looking = "Đang tìm máy in..." # mt
++tracecut.printers_none = "Không tìm thấy máy in" # mt
++tracecut.no_printer = "Hãy chọn máy in của máy cắt trước." # mt
+ tracecut.port = "Đường dẫn cổng"
+diff --git a/apps/tracedraw/lang/zh-CN.toml b/apps/tracedraw/lang/zh-CN.toml
+index f0963b5..b355bdd 100644
+--- a/apps/tracedraw/lang/zh-CN.toml
++++ b/apps/tracedraw/lang/zh-CN.toml
+@@ -9607,2 +9607,10 @@ tracecut.dest_network = "网络" # mt
+ tracecut.dest_network_desc = "“确定”通过网络将作业发送到刻字机的原始端口（默认 9100）。" # mt
++tracecut.dest_printer = "打印机" # mt
++tracecut.dest_printer_desc = "确定会将任务作为原始数据，通过打印队列发送到以打印机方式安装的刻字机。" # mt
++tracecut.printer = "打印机" # mt
++tracecut.printer_desc = "系统打印机列表中显示的刻字机。" # mt
++tracecut.printer_none = "选择打印机" # mt
++tracecut.printers_looking = "正在查找打印机..." # mt
++tracecut.printers_none = "未找到打印机" # mt
++tracecut.no_printer = "请先选择刻字机的打印机。" # mt
+ tracecut.port = "端口路径" # mt
+diff --git a/apps/tracedraw/lang/zh-TW.toml b/apps/tracedraw/lang/zh-TW.toml
+index 16a2799..df939f9 100644
+--- a/apps/tracedraw/lang/zh-TW.toml
++++ b/apps/tracedraw/lang/zh-TW.toml
+@@ -9607,2 +9607,10 @@ tracecut.dest_network = "網路" # mt
+ tracecut.dest_network_desc = "「確定」透過網路將作業傳送到割字機的原始連接埠（預設 9100）。" # mt
++tracecut.dest_printer = "印表機" # mt
++tracecut.dest_printer_desc = "確定會將工作作為原始資料，透過列印佇列傳送到以印表機方式安裝的割字機。" # mt
++tracecut.printer = "印表機" # mt
++tracecut.printer_desc = "系統印表機清單中顯示的割字機。" # mt
++tracecut.printer_none = "選擇印表機" # mt
++tracecut.printers_looking = "正在尋找印表機..." # mt
++tracecut.printers_none = "找不到印表機" # mt
++tracecut.no_printer = "請先選擇割字機的印表機。" # mt
+ tracecut.port = "連接埠路徑" # mt
+diff --git a/docs/i18n/uk-review.tsv b/docs/i18n/uk-review.tsv
+index 93dc48e..97c0021 100644
+--- a/docs/i18n/uk-review.tsv
++++ b/docs/i18n/uk-review.tsv
+@@ -4515 +4515,9 @@ shapegen.slice_apply_desc	Cut the selected objects, text or pictures into the pi
+ status.shape_generator_sliced	Selection sliced		status: verify the label or message in its UI.	apps/tracedraw/src/shape_gen_slice.rs:224; apps/tracedraw/lang/en.toml:11160	status.dictionary_installed: Dictionary {name} installed | status.dictionary_failed: The dictionary {name} could not be downloaded: {e}	Pending contextual translation; English retained. No automatic draft accepted.
++tracecut.dest_printer	Printer		TraceCut manufacturing workflow; verify fabrication terminology and units.	apps/tracedraw/src/tracecut_send.rs; apps/tracedraw/src/ui/tracecut_cut.rs; apps/tracedraw/lang/en.toml:9618	tracecut.destination: Send to	Pending contextual translation; English retained.
++tracecut.dest_printer_desc	OK sends the job to a cutter installed as a printer, through the print queue as raw data.		TraceCut manufacturing workflow; verify fabrication terminology and units.	apps/tracedraw/src/tracecut_send.rs; apps/tracedraw/src/ui/tracecut_cut.rs; apps/tracedraw/lang/en.toml:9619	tracecut.destination: Send to	Pending contextual translation; English retained.
++tracecut.printer	Printer		TraceCut manufacturing workflow; verify fabrication terminology and units.	apps/tracedraw/src/tracecut_send.rs; apps/tracedraw/src/ui/tracecut_cut.rs; apps/tracedraw/lang/en.toml:9620	tracecut.destination: Send to	Pending contextual translation; English retained.
++tracecut.printer_desc	The cutter as the system lists it among its printers.		TraceCut manufacturing workflow; verify fabrication terminology and units.	apps/tracedraw/src/tracecut_send.rs; apps/tracedraw/src/ui/tracecut_cut.rs; apps/tracedraw/lang/en.toml:9621	tracecut.destination: Send to	Pending contextual translation; English retained.
++tracecut.printer_none	Choose a printer		TraceCut manufacturing workflow; verify fabrication terminology and units.	apps/tracedraw/src/tracecut_send.rs; apps/tracedraw/src/ui/tracecut_cut.rs; apps/tracedraw/lang/en.toml:9622	tracecut.destination: Send to	Pending contextual translation; English retained.
++tracecut.printers_looking	Looking for printers...		TraceCut manufacturing workflow; verify fabrication terminology and units.	apps/tracedraw/src/tracecut_send.rs; apps/tracedraw/src/ui/tracecut_cut.rs; apps/tracedraw/lang/en.toml:9623	tracecut.destination: Send to	Pending contextual translation; English retained.
++tracecut.printers_none	No printers found		TraceCut manufacturing workflow; verify fabrication terminology and units.	apps/tracedraw/src/tracecut_send.rs; apps/tracedraw/src/ui/tracecut_cut.rs; apps/tracedraw/lang/en.toml:9624	tracecut.destination: Send to	Pending contextual translation; English retained.
++tracecut.no_printer	Choose the cutter's printer first.		TraceCut manufacturing workflow; verify fabrication terminology and units.	apps/tracedraw/src/tracecut_send.rs; apps/tracedraw/src/ui/tracecut_cut.rs; apps/tracedraw/lang/en.toml:9625	tracecut.destination: Send to	Pending contextual translation; English retained.

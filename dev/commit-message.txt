@@ -1,4 +1,4 @@
-TraceCut: set a plotter port's speed, parity and flow control
+TraceCut: set a plotter port's line settings, and send to a printer
 
 Plotter Output sent to a port as the system left it, so a cutter that
 needs hardware flow control or a speed other than the port's had to be
@@ -11,11 +11,22 @@ Linux and macOS, the DCB on Windows (the Win32_Devices_Communication
 feature of windows-sys). A device that is not a serial port refuses it
 before anything is sent.
 
+A cutter installed with its driver shows up only as a printer, so
+Send to gains Printer (plotter jobs only; laser programs are not
+printed): the cutter is picked from the system's printers, looked up
+once in the background, and the job goes through the print queue as
+raw data the driver does not touch, through the print spooler on
+Windows (Win32_Graphics_Printing) and `lp -o raw` on Linux and macOS.
+No printer chosen says so instead of sending.
+
 Tests set a pseudo-terminal and read its settings back, send a job
 through it unchanged, check a plain file refuses the settings, the
 Windows flag bits for each flow control, old settings loading with it
-off and out-of-range values being replaced. New strings in every
-language (machine translated, marked # mt; Ukrainian keeps English,
-marked # review and queued in docs/i18n/uk-review.tsv).
+off and out-of-range values being replaced; that only the plotter
+offers a printer, the lp command, raw data reaching the queue
+unchanged and a refusal's message being the error, and a printer
+Windows does not have failing. New strings in every language (machine
+translated, marked # mt; Ukrainian keeps English, marked # review and
+queued in docs/i18n/uk-review.tsv).
 
 Signed-off-by: FDM3d <363323995+FDM3d@users.noreply.github.com>

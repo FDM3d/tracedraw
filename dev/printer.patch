@@ -1,0 +1,390 @@
+diff --git a/apps/tracedraw/Cargo.toml b/apps/tracedraw/Cargo.toml
+index a65f65d..39f7fba 100644
+--- a/apps/tracedraw/Cargo.toml
++++ b/apps/tracedraw/Cargo.toml
+@@ -135,6 +135,7 @@ winit = { version = "0.30", default-features = false }
+ [target.'cfg(windows)'.dependencies]
+ # The spell checker of Windows (COM, #1405).
+-# A plotter port's speed, parity and flow control (tracecut_send.rs).
+-windows-sys = { version = "0.52", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging", "Win32_System_Com", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_Registry", "Win32_System_LibraryLoader", "Win32_Storage_FileSystem", "Win32_System_Diagnostics_Debug", "Win32_Devices_Communication"] }
++# A plotter port's speed, parity and flow control, and raw jobs to a
++# printer (tracecut_send.rs).
++windows-sys = { version = "0.52", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging", "Win32_System_Com", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_Registry", "Win32_System_LibraryLoader", "Win32_Storage_FileSystem", "Win32_System_Diagnostics_Debug", "Win32_Devices_Communication", "Win32_Graphics_Printing"] }
+ # The window's message hook: characters input methods send that the
+ # windowing layer drops (#1151). The same winit eframe uses.
+diff --git a/apps/tracedraw/src/tracecut_cut.rs b/apps/tracedraw/src/tracecut_cut.rs
+index 5758dde..12d27f4 100644
+--- a/apps/tracedraw/src/tracecut_cut.rs
++++ b/apps/tracedraw/src/tracecut_cut.rs
+@@ -43,4 +43,6 @@ pub struct PlotterSettings {
+     /// The port's speed, parity, data and stop bits and flow control.
+     pub serial: SerialSettings,
++    /// The printer the job goes to, by its system name.
++    pub printer: String,
+     /// The cutter on the network: `host` or `host:port`.
+     pub host: String,
+@@ -58,4 +60,5 @@ impl Default for PlotterSettings {
+             port: crate::tracecut_send::default_port(),
+             serial: SerialSettings::default(),
++            printer: String::new(),
+             host: String::new(),
+             test_size: 20.0,
+@@ -65,9 +68,10 @@ impl Default for PlotterSettings {
+ 
+ impl PlotterSettings {
+-    /// The port path or the host the job goes to.
++    /// The port path, the printer or the host the job goes to.
+     pub fn target(&self) -> String {
+         match self.destination.usable() {
+             Destination::Port => self.port.trim().to_string(),
+             Destination::Network => self.host.trim().to_string(),
++            Destination::Printer => self.printer.trim().to_string(),
+             Destination::File => String::new(),
+         }
+@@ -104,10 +108,10 @@ impl Default for LaserSettings {
+ 
+ impl LaserSettings {
+-    /// The port path or the host the program goes to.
++    /// The port path or the host the program goes to (never a printer).
+     pub fn target(&self) -> String {
+         match self.destination.usable() {
+             Destination::Port => self.port.trim().to_string(),
+             Destination::Network => self.host.trim().to_string(),
+-            Destination::File => String::new(),
++            Destination::File | Destination::Printer => String::new(),
+         }
+     }
+@@ -459,5 +463,9 @@ impl App {
+                 let target = s.target();
+                 if target.is_empty() {
+-                    self.status = tr("tracecut.no_target");
++                    self.status = tr(if dest == Destination::Printer {
++                        "tracecut.no_printer"
++                    } else {
++                        "tracecut.no_target"
++                    });
+                     return;
+                 }
+diff --git a/apps/tracedraw/src/tracecut_send.rs b/apps/tracedraw/src/tracecut_send.rs
+index ff2e3bc..316f10b 100644
+--- a/apps/tracedraw/src/tracecut_send.rs
++++ b/apps/tracedraw/src/tracecut_send.rs
+@@ -1,4 +1,5 @@
+ //! TraceCut's plotter output: where a job goes (a `.plt` file, a port
+-//! path, or a cutter on the network on its raw port) and the sending,
++//! path, a printer, or a cutter on the network on its raw port) and the
++//! sending,
+ //! on a thread of its own so a slow serial port never holds a frame.
+ //! The status line says how it went. Sending to a port or the network
+@@ -27,9 +28,21 @@ pub enum Destination {
+     /// sent as raw bytes over TCP.
+     Network,
++    /// A printer the system has (a cutter installed with its driver):
++    /// the job goes through the print queue as raw data.
++    Printer,
+ }
+ 
+ impl Destination {
++    /// The destinations of laser programs.
+     pub const ALL: [Destination; 3] = [Destination::File, Destination::Port, Destination::Network];
+ 
++    /// The destinations of plotter jobs: the laser's and a printer.
++    pub const PLOTTER: [Destination; 4] = [
++        Destination::File,
++        Destination::Port,
++        Destination::Printer,
++        Destination::Network,
++    ];
++
+     /// The i18n key of its name; `<key>_desc` describes it.
+     pub fn key(self) -> &'static str {
+@@ -38,4 +51,5 @@ impl Destination {
+             Destination::Port => "tracecut.dest_port",
+             Destination::Network => "tracecut.dest_network",
++            Destination::Printer => "tracecut.dest_printer",
+         }
+     }
+@@ -324,4 +338,138 @@ pub fn write_port(path: &str, bytes: &[u8], serial: Option<&SerialSettings>) ->
+ }
+ 
++/// Send `bytes` to the printer `name` as raw data, so the cutter gets
++/// the job as it is: through the print spooler on Windows.
++#[cfg(windows)]
++pub fn write_printer(name: &str, bytes: &[u8]) -> std::io::Result<()> {
++    use windows_sys::Win32::Graphics::Printing::{
++        ClosePrinter, EndDocPrinter, EndPagePrinter, OpenPrinterW, StartDocPrinterW,
++        StartPagePrinter, WritePrinter, DOC_INFO_1W,
++    };
++    let wide = |s: &str| s.encode_utf16().chain(Some(0)).collect::<Vec<u16>>();
++    let printer = wide(name);
++    let mut doc = wide("TraceCut");
++    let mut raw = wide("RAW");
++    // SAFETY: a zeroed handle is the null handle OpenPrinterW replaces.
++    let mut handle = unsafe { std::mem::zeroed() };
++    // SAFETY: `printer` is a NUL-terminated UTF-16 name and `handle` a
++    // handle it may write; no defaults are passed.
++    if unsafe { OpenPrinterW(printer.as_ptr(), &mut handle, std::ptr::null()) } == 0 {
++        return Err(std::io::Error::last_os_error());
++    }
++    let info = DOC_INFO_1W {
++        pDocName: doc.as_mut_ptr(),
++        pOutputFile: std::ptr::null_mut(),
++        pDatatype: raw.as_mut_ptr(),
++    };
++    // SAFETY: `handle` is the open printer and `info` lives for the call,
++    // its strings NUL-terminated.
++    let result = if unsafe { StartDocPrinterW(handle, 1, std::ptr::addr_of!(info).cast()) } == 0 {
++        Err(std::io::Error::last_os_error())
++    } else {
++        // SAFETY: a document is open on `handle`.
++        unsafe { StartPagePrinter(handle) };
++        let mut sent = 0;
++        let mut written = Ok(());
++        while sent < bytes.len() {
++            let chunk = &bytes[sent..bytes.len().min(sent + 65536)];
++            let mut n = 0u32;
++            // SAFETY: `chunk` is readable for its length and `n` a count
++            // the call may write.
++            let ok = unsafe { WritePrinter(handle, chunk.as_ptr().cast(), chunk.len() as u32, &mut n) };
++            if ok == 0 || n == 0 {
++                written = Err(std::io::Error::last_os_error());
++                break;
++            }
++            sent += n as usize;
++        }
++        // SAFETY: the page and the document opened above end here.
++        unsafe {
++            EndPagePrinter(handle);
++            EndDocPrinter(handle);
++        }
++        written
++    };
++    // SAFETY: `handle` was opened above and is closed once.
++    unsafe { ClosePrinter(handle) };
++    result
++}
++
++/// Send `bytes` to the printer `name` as raw data, so the cutter gets
++/// the job as it is: with `lp -o raw` on Linux and macOS.
++#[cfg(all(unix, not(any(target_arch = "wasm32", target_os = "android"))))]
++pub fn write_printer(name: &str, bytes: &[u8]) -> std::io::Result<()> {
++    write_raw(lp_command(name), bytes)
++}
++
++/// The `lp` command that queues raw data for the printer `name`.
++#[cfg(all(unix, not(any(target_arch = "wasm32", target_os = "android"))))]
++fn lp_command(name: &str) -> std::process::Command {
++    let mut c = std::process::Command::new("lp");
++    c.args(["-d", name, "-o", "raw", "-t", "TraceCut"]);
++    c
++}
++
++/// Run `command` with `bytes` on its standard input; its error output
++/// is the error when it fails.
++#[cfg(all(unix, not(any(target_arch = "wasm32", target_os = "android"))))]
++fn write_raw(mut command: std::process::Command, bytes: &[u8]) -> std::io::Result<()> {
++    use std::io::Write as _;
++    use std::process::Stdio;
++    let mut child = command
++        .stdin(Stdio::piped())
++        .stdout(Stdio::null())
++        .stderr(Stdio::piped())
++        .spawn()?;
++    if let Some(mut stdin) = child.stdin.take() {
++        stdin.write_all(bytes)?;
++    }
++    let out = child.wait_with_output()?;
++    if out.status.success() {
++        Ok(())
++    } else {
++        Err(std::io::Error::other(
++            String::from_utf8_lossy(&out.stderr).trim().to_string(),
++        ))
++    }
++}
++
++/// Where there are no printers to send to: say so.
++#[cfg(not(any(unix, windows, target_arch = "wasm32", target_os = "android")))]
++pub fn write_printer(_name: &str, _bytes: &[u8]) -> std::io::Result<()> {
++    Err(std::io::Error::from(std::io::ErrorKind::Unsupported))
++}
++
++/// The names of the system's printers, looked up once on a thread of its
++/// own (it can take seconds); None until they are known, and `ctx` is
++/// asked to draw again then.
++#[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
++pub fn printer_names(ctx: Option<&egui::Context>) -> Option<Vec<String>> {
++    use std::sync::atomic::{AtomicBool, Ordering};
++    static NAMES: Mutex<Option<Vec<String>>> = Mutex::new(None);
++    static ASKED: AtomicBool = AtomicBool::new(false);
++    if !ASKED.swap(true, Ordering::SeqCst) {
++        let ctx = ctx.cloned();
++        std::thread::spawn(move || {
++            let names = crate::printers::system_printers()
++                .into_iter()
++                .map(|p| p.name)
++                .collect();
++            if let Ok(mut n) = NAMES.lock() {
++                *n = Some(names);
++            }
++            if let Some(c) = ctx {
++                c.request_repaint();
++            }
++        });
++    }
++    NAMES.lock().ok().and_then(|n| n.clone())
++}
++
++/// No printers in a browser or on Android.
++#[cfg(any(target_arch = "wasm32", target_os = "android"))]
++pub fn printer_names(_ctx: Option<&egui::Context>) -> Option<Vec<String>> {
++    Some(Vec::new())
++}
++
+ /// The default port path of this system.
+ pub fn default_port() -> String {
+@@ -429,4 +577,5 @@ pub fn send(
+         Destination::Port => write_port(target, bytes, serial),
+         Destination::Network => send_network(target, bytes),
++        Destination::Printer => write_printer(target, bytes),
+         Destination::File => Ok(()),
+     };
+@@ -540,4 +689,6 @@ pub fn send_gcode(dest: Destination, target: &str, gcode: &str) -> String {
+             sent
+         }),
++        // Laser programs are not printed.
++        Destination::Printer => Err(std::io::ErrorKind::Unsupported.into()),
+         Destination::File => Ok(0),
+     };
+@@ -693,4 +844,56 @@ mod tests {
+     }
+ 
++    #[test]
++    fn the_plotter_offers_a_printer_and_the_laser_does_not() {
++        assert!(Destination::PLOTTER.contains(&Destination::Printer));
++        assert!(!Destination::ALL.contains(&Destination::Printer));
++        for d in Destination::ALL {
++            assert!(Destination::PLOTTER.contains(&d));
++        }
++        let s = crate::tracecut_cut::PlotterSettings {
++            destination: Destination::Printer,
++            printer: "  Cutter  ".to_string(),
++            ..Default::default()
++        };
++        let expected = if CAN_SEND { "Cutter" } else { "" };
++        assert_eq!(s.target(), expected);
++    }
++
++    #[cfg(all(unix, not(any(target_arch = "wasm32", target_os = "android"))))]
++    #[test]
++    fn a_printer_job_is_queued_raw_with_lp() {
++        let c = lp_command("Vinyl Cutter");
++        assert_eq!(c.get_program(), "lp");
++        let args: Vec<_> = c.get_args().map(|a| a.to_string_lossy().into_owned()).collect();
++        assert_eq!(args, ["-d", "Vinyl Cutter", "-o", "raw", "-t", "TraceCut"]);
++    }
++
++    #[cfg(all(unix, not(any(target_arch = "wasm32", target_os = "android"))))]
++    #[test]
++    fn raw_data_reaches_the_queue_unchanged_and_a_refusal_is_the_error() {
++        let dir = std::env::temp_dir().join(format!(
++            "tracedraw-tracecut-printer-{}",
++            crate::recovery::new_id()
++        ));
++        std::fs::create_dir_all(&dir).expect("dir");
++        let got = dir.join("queued");
++        let mut c = std::process::Command::new("sh");
++        c.arg("-c").arg("cat > \"$0\"").arg(&got);
++        write_raw(c, b"IN;PU0,0;\nPD10,10;\n").expect("queued");
++        assert_eq!(std::fs::read(&got).expect("read"), b"IN;PU0,0;\nPD10,10;\n");
++
++        let mut c = std::process::Command::new("sh");
++        c.arg("-c").arg("cat > /dev/null; echo 'unknown printer' >&2; exit 1");
++        let e = write_raw(c, b"IN;").expect_err("refused");
++        assert_eq!(e.to_string(), "unknown printer");
++        let _ = std::fs::remove_dir_all(&dir);
++    }
++
++    #[cfg(windows)]
++    #[test]
++    fn a_printer_windows_does_not_have_fails_before_sending() {
++        assert!(write_printer("TraceDraw test: no such printer", b"IN;").is_err());
++    }
++
+     #[test]
+     fn plotter_settings_saved_before_the_line_settings_load_with_them_off() {
+diff --git a/apps/tracedraw/src/ui/tracecut_cut.rs b/apps/tracedraw/src/ui/tracecut_cut.rs
+index 7f93459..90aa0e1 100644
+--- a/apps/tracedraw/src/ui/tracecut_cut.rs
++++ b/apps/tracedraw/src/ui/tracecut_cut.rs
+@@ -565,5 +565,5 @@ fn destination_rows(
+             });
+         }
+-        Destination::File => {}
++        Destination::File | Destination::Printer => {}
+     }
+ }
+@@ -901,5 +901,5 @@ fn plotter(ui: &mut Ui, units: Units, st: &mut TraceCutState) -> Option<Action>
+     if CAN_SEND {
+         row(ui, &tr("tracecut.destination"), |ui| {
+-            for d in Destination::ALL {
++            for d in Destination::PLOTTER {
+                 ui.radio_value(&mut s.destination, d, tr(d.key()))
+                     .rich_tip(crate::ui::tips::keyed(d.key()));
+@@ -907,4 +907,5 @@ fn plotter(ui: &mut Ui, units: Units, st: &mut TraceCutState) -> Option<Action>
+         });
+         match s.destination {
++            Destination::Printer => printer_row(ui, &mut s.printer),
+             Destination::Port => {
+                 row(ui, &tr("tracecut.port"), |ui| {
+@@ -945,4 +946,35 @@ fn plotter(ui: &mut Ui, units: Units, st: &mut TraceCutState) -> Option<Action>
+ }
+ 
++/// The printer a plotter job goes to, picked from the system's printers
++/// (looked up once, in the background).
++fn printer_row(ui: &mut Ui, printer: &mut String) {
++    let names = crate::tracecut_send::printer_names(Some(ui.ctx()));
++    let shown = if printer.is_empty() {
++        tr("tracecut.printer_none")
++    } else {
++        printer.clone()
++    };
++    row(ui, &tr("tracecut.printer"), |ui| {
++        crate::ui::keynav::ComboBox::from_id_salt(("tracecut", "printer"))
++            .selected_text(shown)
++            .width(200.0)
++            .show_ui(ui, |ui| match &names {
++                None => {
++                    ui.label(tr("tracecut.printers_looking"));
++                }
++                Some(list) if list.is_empty() => {
++                    ui.label(tr("tracecut.printers_none"));
++                }
++                Some(list) => {
++                    for name in list {
++                        ui.selectable_value(printer, name.clone(), name.as_str());
++                    }
++                }
++            })
++            .response
++            .rich_tip(crate::ui::tips::keyed("tracecut.printer"));
++    });
++}
++
+ /// A port's line settings: whether TraceDraw sets them, then the speed,
+ /// data bits, parity, stop bits and flow control.
+diff --git a/docs/behavior/tracecut.md b/docs/behavior/tracecut.md
+index 579e595..cf013de 100644
+--- a/docs/behavior/tracecut.md
++++ b/docs/behavior/tracecut.md
+@@ -134,5 +134,9 @@ job's box (bottom left at first) into the job.
+   device path such as `/dev/ttyUSB0`, `/dev/cu.usbserial` or `COM3`;
+   `COMn` is opened as `\\.\COMn`, so ports past 9 work; nothing is
+-  created, the device must exist) or **Network** (`host` or
++  created, the device must exist), **Printer** (plotter only: a cutter
++  installed with its driver, picked from the system's printers, looked
++  up once in the background; the job goes through the print queue as
++  raw data, untouched by the driver: the print spooler on Windows,
++  `lp -o raw` on Linux and macOS) or **Network** (`host` or
+   `host:port`, port 9100 at first, raw TCP, 5 s to connect). Sending
+   runs on a thread of its own and the status line says how it went.
