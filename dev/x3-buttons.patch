@@ -1,0 +1,29 @@
+diff --git a/apps/tracedraw/src/ui/btn_icons.rs b/apps/tracedraw/src/ui/btn_icons.rs
+index 34a993a..b3f142b 100644
+--- a/apps/tracedraw/src/ui/btn_icons.rs
++++ b/apps/tracedraw/src/ui/btn_icons.rs
+@@ -540,4 +540,6 @@ fn exact(key: &str) -> Option<Src> {
+         "tracecut.laser_test" => Src::B(B::Cells),
+         "tracecut.laser_dxf" => Src::Action(Action::Export),
++        "tracecut.check_select" => Src::Glyph(Glyph::SelectAll),
++        "tracecut.check_fix" => Src::B(B::Wand),
+         "menu.tools.tracecut" => Src::Glyph(Glyph::TraceCut),
+         // Merge.
+diff --git a/apps/tracedraw/src/ui/tracecut_cut.rs b/apps/tracedraw/src/ui/tracecut_cut.rs
+index 94e6fca..652df9f 100644
+--- a/apps/tracedraw/src/ui/tracecut_cut.rs
++++ b/apps/tracedraw/src/ui/tracecut_cut.rs
+@@ -1033,5 +1033,5 @@ fn check_rows(
+                 .on_hover_text(tr(&format!("{key}_desc")));
+             if ui
+-                .button(tr("tracecut.check_select"))
++                .ibutton("tracecut.check_select")
+                 .on_hover_text(tr("tracecut.check_select_desc"))
+                 .clicked()
+@@ -1040,5 +1040,5 @@ fn check_rows(
+             }
+             if ui
+-                .button(tr("tracecut.check_fix"))
++                .ibutton("tracecut.check_fix")
+                 .on_hover_text(tr(&format!("{key}_fix")))
+                 .clicked()
