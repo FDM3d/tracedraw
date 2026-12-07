@@ -1,4 +1,4 @@
-TraceCut: set a plotter port's line settings, and send to a printer
+TraceCut: port line settings, printers, color by color, cut check
 
 Plotter Output sent to a port as the system left it, so a cutter that
 needs hardware flow control or a speed other than the port's had to be
@@ -19,14 +19,28 @@ raw data the driver does not touch, through the print spooler on
 Windows (Win32_Graphics_Printing) and `lp -o raw` on Linux and macOS.
 No printer chosen says so instead of sending.
 
+Cut color by color cuts one color of the selection at a time (fill,
+else outline; a group's members each by their own), a vinyl after
+another. Each color's job is laid out in the box of the whole
+selection (plot_in/layout_in in the plotter crate), so every one
+starts from the same 0,0 and the colors line up; Registration marks
+in every color cuts the same marks round the selection first in each.
+
+Check before cutting lists open outlines, objects with more nodes
+than Most nodes, text not made curves and details smaller than
+Smallest detail, with Select and Fix for each (close the curves,
+reduce their nodes within 0.05 mm, make the text curves, delete the
+details), each Fix one undo step.
+
 Tests set a pseudo-terminal and read its settings back, send a job
 through it unchanged, check a plain file refuses the settings, the
 Windows flag bits for each flow control, old settings loading with it
 off and out-of-range values being replaced; that only the plotter
 offers a printer, the lp command, raw data reaching the queue
-unchanged and a refusal's message being the error, and a printer
-Windows does not have failing. New strings in every language (machine
-translated, marked # mt; Ukrainian keeps English, marked # review and
-queued in docs/i18n/uk-review.tsv).
+unchanged and a refusal's message being the error, a printer
+Windows does not have failing; jobs laid out in one area, colors cut
+one at a time with shared marks, and each check found and fixed. New
+strings in every language (machine translated, marked # mt; Ukrainian
+keeps English, marked # review and queued in docs/i18n/uk-review.tsv).
 
 Signed-off-by: FDM3d <363323995+FDM3d@users.noreply.github.com>
