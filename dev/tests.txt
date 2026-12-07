@@ -1,1 +1,1 @@
-tracecut i18n:: btn_icons::
+tracecut i18n::
