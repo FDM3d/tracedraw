@@ -1032,14 +1032,15 @@ fn check_rows(
             ui.label(crate::i18n::trf(key, &[("n", &n.to_string())]))
                 .on_hover_text(tr(&format!("{key}_desc")));
             if ui
-                .button(tr("tracecut.check_select"))
+                .ibutton("tracecut.check_select")
                 .on_hover_text(tr("tracecut.check_select_desc"))
                 .clicked()
             {
                 action = Some(Action::CheckSelect(*problem));
             }
+            // The wand of the other Fix buttons.
             if ui
-                .button(tr("tracecut.check_fix"))
+                .add(crate::ui::btn_icons::Ib::with_text("convert.fix", tr("tracecut.check_fix")))
                 .on_hover_text(tr(&format!("{key}_fix")))
                 .clicked()
             {
