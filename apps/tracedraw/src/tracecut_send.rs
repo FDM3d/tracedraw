@@ -1,5 +1,6 @@
 //! TraceCut's plotter output: where a job goes (a `.plt` file, a port
-//! path, or a cutter on the network on its raw port) and the sending,
+//! path, a printer, or a cutter on the network on its raw port) and the
+//! sending,
 //! on a thread of its own so a slow serial port never holds a frame.
 //! The status line says how it went. Sending to a port or the network
 //! needs a desktop: in a browser and on Android only the file is offered.
@@ -26,10 +27,22 @@ pub enum Destination {
     /// A cutter on the network, `host` or `host:port` (9100 at first),
     /// sent as raw bytes over TCP.
     Network,
+    /// A printer the system has (a cutter installed with its driver):
+    /// the job goes through the print queue as raw data.
+    Printer,
 }
 
 impl Destination {
+    /// The destinations of laser programs.
     pub const ALL: [Destination; 3] = [Destination::File, Destination::Port, Destination::Network];
+
+    /// The destinations of plotter jobs: the laser's and a printer.
+    pub const PLOTTER: [Destination; 4] = [
+        Destination::File,
+        Destination::Port,
+        Destination::Printer,
+        Destination::Network,
+    ];
 
     /// The i18n key of its name; `<key>_desc` describes it.
     pub fn key(self) -> &'static str {
@@ -37,6 +50,7 @@ impl Destination {
             Destination::File => "tracecut.dest_file",
             Destination::Port => "tracecut.dest_port",
             Destination::Network => "tracecut.dest_network",
+            Destination::Printer => "tracecut.dest_printer",
         }
     }
 
@@ -49,6 +63,412 @@ impl Destination {
             Destination::File
         }
     }
+}
+
+/// The speeds offered for a port, in bits a second.
+pub const BAUD_RATES: [u32; 8] = [1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200];
+
+/// The parity bit of a serial port.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub enum Parity {
+    #[default]
+    None,
+    Even,
+    Odd,
+}
+
+impl Parity {
+    pub const ALL: [Parity; 3] = [Parity::None, Parity::Even, Parity::Odd];
+
+    /// The i18n key of its name.
+    pub fn key(self) -> &'static str {
+        match self {
+            Parity::None => "tracecut.parity_none",
+            Parity::Even => "tracecut.parity_even",
+            Parity::Odd => "tracecut.parity_odd",
+        }
+    }
+}
+
+/// How a cutter on a serial port makes the computer wait while its
+/// memory is full.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub enum FlowControl {
+    None,
+    /// XON and XOFF characters in the data.
+    XonXoff,
+    /// The RTS and CTS lines, as most cutters use.
+    #[default]
+    RtsCts,
+    /// The DTR and DSR lines: Windows only.
+    DtrDsr,
+}
+
+impl FlowControl {
+    /// The i18n key of its name.
+    pub fn key(self) -> &'static str {
+        match self {
+            FlowControl::None => "tracecut.flow_none",
+            FlowControl::XonXoff => "tracecut.flow_xon",
+            FlowControl::RtsCts => "tracecut.flow_rts",
+            FlowControl::DtrDsr => "tracecut.flow_dtr",
+        }
+    }
+
+    /// The kinds this system can set: DTR/DSR only on Windows.
+    pub fn offered() -> &'static [FlowControl] {
+        if cfg!(windows) {
+            &[
+                FlowControl::None,
+                FlowControl::XonXoff,
+                FlowControl::RtsCts,
+                FlowControl::DtrDsr,
+            ]
+        } else {
+            &[FlowControl::None, FlowControl::XonXoff, FlowControl::RtsCts]
+        }
+    }
+}
+
+/// The line settings set on a port before a plotter job goes out.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SerialSettings {
+    /// Set the port's line before each job; off, the port is used as
+    /// the system left it.
+    pub configure: bool,
+    /// One of [`BAUD_RATES`].
+    pub baud: u32,
+    pub parity: Parity,
+    /// 7 or 8.
+    pub data_bits: u8,
+    /// 1 or 2.
+    pub stop_bits: u8,
+    pub flow: FlowControl,
+}
+
+impl Default for SerialSettings {
+    fn default() -> Self {
+        SerialSettings {
+            configure: false,
+            baud: 9600,
+            parity: Parity::None,
+            data_bits: 8,
+            stop_bits: 1,
+            flow: FlowControl::RtsCts,
+        }
+    }
+}
+
+impl SerialSettings {
+    /// The settings with a value out of range replaced: 9600 for a
+    /// speed not offered, 8 data bits unless 7, one stop bit unless 2,
+    /// and no flow control for DTR/DSR where the system cannot set it.
+    pub fn checked(self) -> SerialSettings {
+        SerialSettings {
+            baud: if BAUD_RATES.contains(&self.baud) {
+                self.baud
+            } else {
+                9600
+            },
+            data_bits: if self.data_bits == 7 { 7 } else { 8 },
+            stop_bits: if self.stop_bits == 2 { 2 } else { 1 },
+            flow: if FlowControl::offered().contains(&self.flow) {
+                self.flow
+            } else {
+                FlowControl::None
+            },
+            ..self
+        }
+    }
+}
+
+/// Set the line settings `s` on the open port `f`: speed, data bits,
+/// parity, stop bits and flow control, the rest raw (no echo, no line
+/// editing, no changes to the bytes).
+#[cfg(all(unix, not(any(target_arch = "wasm32", target_os = "android"))))]
+pub fn configure_port(f: &std::fs::File, s: &SerialSettings) -> std::io::Result<()> {
+    use std::os::unix::io::AsRawFd as _;
+    let s = s.checked();
+    let fd = f.as_raw_fd();
+    let speed = match s.baud {
+        1200 => libc::B1200,
+        2400 => libc::B2400,
+        4800 => libc::B4800,
+        19200 => libc::B19200,
+        38400 => libc::B38400,
+        57600 => libc::B57600,
+        115200 => libc::B115200,
+        _ => libc::B9600,
+    };
+    // SAFETY: an all-zero termios is a valid value of this plain C
+    // struct; tcgetattr fills it in before it is used.
+    let mut t: libc::termios = unsafe { std::mem::zeroed() };
+    // SAFETY: `f` owns this live file descriptor for the call and `t`
+    // is a termios it may write.
+    if unsafe { libc::tcgetattr(fd, &mut t) } != 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    // SAFETY: `t` is a termios read from the port.
+    unsafe { libc::cfmakeraw(&mut t) };
+    set_line(&mut t, &s);
+    // SAFETY: `t` is a valid termios and `speed` one of the system's
+    // speed constants.
+    if unsafe { libc::cfsetispeed(&mut t, speed) } != 0
+        || unsafe { libc::cfsetospeed(&mut t, speed) } != 0
+    {
+        return Err(std::io::Error::last_os_error());
+    }
+    // SAFETY: `f` owns this live file descriptor and `t` is a valid
+    // termios.
+    if unsafe { libc::tcsetattr(fd, libc::TCSANOW, &t) } != 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    Ok(())
+}
+
+/// The data bits, parity, stop bits and flow control of `s` set in the
+/// termios `t`; the rest of `t` is left as it is.
+#[cfg(all(unix, not(any(target_arch = "wasm32", target_os = "android"))))]
+fn set_line(t: &mut libc::termios, s: &SerialSettings) {
+    t.c_cflag &= !(libc::CSIZE | libc::PARENB | libc::PARODD | libc::CSTOPB | libc::CRTSCTS);
+    t.c_cflag |= libc::CLOCAL | libc::CREAD;
+    t.c_cflag |= if s.data_bits == 7 { libc::CS7 } else { libc::CS8 };
+    match s.parity {
+        Parity::None => {}
+        Parity::Even => t.c_cflag |= libc::PARENB,
+        Parity::Odd => t.c_cflag |= libc::PARENB | libc::PARODD,
+    }
+    if s.stop_bits == 2 {
+        t.c_cflag |= libc::CSTOPB;
+    }
+    t.c_iflag &= !(libc::IXON | libc::IXOFF | libc::IXANY);
+    match s.flow {
+        FlowControl::XonXoff => t.c_iflag |= libc::IXON | libc::IXOFF,
+        FlowControl::RtsCts => t.c_cflag |= libc::CRTSCTS,
+        FlowControl::None | FlowControl::DtrDsr => {}
+    }
+}
+
+/// Set the line settings `s` on the open port `f`: speed, data bits,
+/// parity, stop bits and flow control.
+#[cfg(windows)]
+pub fn configure_port(f: &std::fs::File, s: &SerialSettings) -> std::io::Result<()> {
+    use std::os::windows::io::AsRawHandle as _;
+    use windows_sys::Win32::Devices::Communication::{
+        GetCommState, SetCommState, DCB, EVENPARITY, NOPARITY, ODDPARITY, ONESTOPBIT,
+        TWOSTOPBITS,
+    };
+    let s = s.checked();
+    let handle = f.as_raw_handle() as windows_sys::Win32::Foundation::HANDLE;
+    // SAFETY: an all-zero DCB is a valid value of this plain C struct;
+    // GetCommState fills it in before it is used.
+    let mut dcb: DCB = unsafe { std::mem::zeroed() };
+    dcb.DCBlength = std::mem::size_of::<DCB>() as u32;
+    // SAFETY: `f` owns this live handle for the call and `dcb` is a DCB
+    // it may write.
+    if unsafe { GetCommState(handle, &mut dcb) } == 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    dcb.BaudRate = s.baud;
+    dcb.ByteSize = s.data_bits;
+    dcb.Parity = match s.parity {
+        Parity::None => NOPARITY,
+        Parity::Even => EVENPARITY,
+        Parity::Odd => ODDPARITY,
+    };
+    dcb.StopBits = if s.stop_bits == 2 { TWOSTOPBITS } else { ONESTOPBIT };
+    dcb._bitfield = comm_flags(s.parity, s.flow);
+    // SAFETY: `f` owns this live handle and `dcb` is the port's state
+    // with the new settings.
+    if unsafe { SetCommState(handle, &dcb) } == 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    Ok(())
+}
+
+/// The flag bits of a Windows DCB for `parity` and `flow`: binary mode,
+/// the parity check, the CTS or DSR wait, XON/XOFF both ways, and the
+/// DTR and RTS lines on or run by the handshake.
+#[cfg(any(windows, test))]
+fn comm_flags(parity: Parity, flow: FlowControl) -> u32 {
+    const BINARY: u32 = 1;
+    const PARITY: u32 = 1 << 1;
+    const OUTX_CTS: u32 = 1 << 2;
+    const OUTX_DSR: u32 = 1 << 3;
+    const DTR_ON: u32 = 1 << 4;
+    const DTR_HANDSHAKE: u32 = 2 << 4;
+    const OUT_X: u32 = 1 << 8;
+    const IN_X: u32 = 1 << 9;
+    const RTS_ON: u32 = 1 << 12;
+    const RTS_HANDSHAKE: u32 = 2 << 12;
+    let mut bits = BINARY;
+    if parity != Parity::None {
+        bits |= PARITY;
+    }
+    bits |= match flow {
+        FlowControl::None => DTR_ON | RTS_ON,
+        FlowControl::XonXoff => DTR_ON | RTS_ON | OUT_X | IN_X,
+        FlowControl::RtsCts => DTR_ON | OUTX_CTS | RTS_HANDSHAKE,
+        FlowControl::DtrDsr => OUTX_DSR | DTR_HANDSHAKE | RTS_ON,
+    };
+    bits
+}
+
+/// Where a port's line cannot be set: say so.
+#[cfg(not(any(unix, windows, target_arch = "wasm32", target_os = "android")))]
+pub fn configure_port(_f: &std::fs::File, _s: &SerialSettings) -> std::io::Result<()> {
+    Err(std::io::Error::from(std::io::ErrorKind::Unsupported))
+}
+
+/// Write `bytes` to the port at `path`, first setting its line to
+/// `serial` when that asks for it.
+#[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
+pub fn write_port(path: &str, bytes: &[u8], serial: Option<&SerialSettings>) -> std::io::Result<()> {
+    use std::io::Write as _;
+    match serial.filter(|s| s.configure) {
+        None => crate::files::write_device(path, bytes),
+        Some(s) => {
+            let mut f = crate::files::open_device(path)?;
+            configure_port(&f, s)?;
+            f.write_all(bytes)?;
+            f.flush()
+        }
+    }
+}
+
+/// Send `bytes` to the printer `name` as raw data, so the cutter gets
+/// the job as it is: through the print spooler on Windows.
+#[cfg(windows)]
+pub fn write_printer(name: &str, bytes: &[u8]) -> std::io::Result<()> {
+    use windows_sys::Win32::Graphics::Printing::{
+        ClosePrinter, EndDocPrinter, EndPagePrinter, OpenPrinterW, StartDocPrinterW,
+        StartPagePrinter, WritePrinter, DOC_INFO_1W,
+    };
+    let wide = |s: &str| s.encode_utf16().chain(Some(0)).collect::<Vec<u16>>();
+    let printer = wide(name);
+    let mut doc = wide("TraceCut");
+    let mut raw = wide("RAW");
+    // SAFETY: a zeroed handle is the null handle OpenPrinterW replaces.
+    let mut handle = unsafe { std::mem::zeroed() };
+    // SAFETY: `printer` is a NUL-terminated UTF-16 name and `handle` a
+    // handle it may write; no defaults are passed.
+    if unsafe { OpenPrinterW(printer.as_ptr(), &mut handle, std::ptr::null()) } == 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    let info = DOC_INFO_1W {
+        pDocName: doc.as_mut_ptr(),
+        pOutputFile: std::ptr::null_mut(),
+        pDatatype: raw.as_mut_ptr(),
+    };
+    // SAFETY: `handle` is the open printer and `info` lives for the call,
+    // its strings NUL-terminated.
+    let result = if unsafe { StartDocPrinterW(handle, 1, std::ptr::addr_of!(info).cast()) } == 0 {
+        Err(std::io::Error::last_os_error())
+    } else {
+        // SAFETY: a document is open on `handle`.
+        unsafe { StartPagePrinter(handle) };
+        let mut sent = 0;
+        let mut written = Ok(());
+        while sent < bytes.len() {
+            let chunk = &bytes[sent..bytes.len().min(sent + 65536)];
+            let mut n = 0u32;
+            // SAFETY: `chunk` is readable for its length and `n` a count
+            // the call may write.
+            let ok = unsafe { WritePrinter(handle, chunk.as_ptr().cast(), chunk.len() as u32, &mut n) };
+            if ok == 0 || n == 0 {
+                written = Err(std::io::Error::last_os_error());
+                break;
+            }
+            sent += n as usize;
+        }
+        // SAFETY: the page and the document opened above end here.
+        unsafe {
+            EndPagePrinter(handle);
+            EndDocPrinter(handle);
+        }
+        written
+    };
+    // SAFETY: `handle` was opened above and is closed once.
+    unsafe { ClosePrinter(handle) };
+    result
+}
+
+/// Send `bytes` to the printer `name` as raw data, so the cutter gets
+/// the job as it is: with `lp -o raw` on Linux and macOS.
+#[cfg(all(unix, not(any(target_arch = "wasm32", target_os = "android"))))]
+pub fn write_printer(name: &str, bytes: &[u8]) -> std::io::Result<()> {
+    write_raw(lp_command(name), bytes)
+}
+
+/// The `lp` command that queues raw data for the printer `name`.
+#[cfg(all(unix, not(any(target_arch = "wasm32", target_os = "android"))))]
+fn lp_command(name: &str) -> std::process::Command {
+    let mut c = std::process::Command::new("lp");
+    c.args(["-d", name, "-o", "raw", "-t", "TraceCut"]);
+    c
+}
+
+/// Run `command` with `bytes` on its standard input; its error output
+/// is the error when it fails.
+#[cfg(all(unix, not(any(target_arch = "wasm32", target_os = "android"))))]
+fn write_raw(mut command: std::process::Command, bytes: &[u8]) -> std::io::Result<()> {
+    use std::io::Write as _;
+    use std::process::Stdio;
+    let mut child = command
+        .stdin(Stdio::piped())
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .spawn()?;
+    if let Some(mut stdin) = child.stdin.take() {
+        stdin.write_all(bytes)?;
+    }
+    let out = child.wait_with_output()?;
+    if out.status.success() {
+        Ok(())
+    } else {
+        Err(std::io::Error::other(
+            String::from_utf8_lossy(&out.stderr).trim().to_string(),
+        ))
+    }
+}
+
+/// Where there are no printers to send to: say so.
+#[cfg(not(any(unix, windows, target_arch = "wasm32", target_os = "android")))]
+pub fn write_printer(_name: &str, _bytes: &[u8]) -> std::io::Result<()> {
+    Err(std::io::Error::from(std::io::ErrorKind::Unsupported))
+}
+
+/// The names of the system's printers, looked up once on a thread of its
+/// own (it can take seconds); None until they are known, and `ctx` is
+/// asked to draw again then.
+#[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
+pub fn printer_names(ctx: Option<&egui::Context>) -> Option<Vec<String>> {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    static NAMES: Mutex<Option<Vec<String>>> = Mutex::new(None);
+    static ASKED: AtomicBool = AtomicBool::new(false);
+    if !ASKED.swap(true, Ordering::SeqCst) {
+        let ctx = ctx.cloned();
+        std::thread::spawn(move || {
+            let names = crate::printers::system_printers()
+                .into_iter()
+                .map(|p| p.name)
+                .collect();
+            if let Ok(mut n) = NAMES.lock() {
+                *n = Some(names);
+            }
+            if let Some(c) = ctx {
+                c.request_repaint();
+            }
+        });
+    }
+    NAMES.lock().ok().and_then(|n| n.clone())
+}
+
+/// No printers in a browser or on Android.
+#[cfg(any(target_arch = "wasm32", target_os = "android"))]
+pub fn printer_names(_ctx: Option<&egui::Context>) -> Option<Vec<String>> {
+    Some(Vec::new())
 }
 
 /// The default port path of this system.
@@ -122,12 +542,19 @@ pub fn send_network(target: &str, bytes: &[u8]) -> std::io::Result<()> {
 static FINISHED: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
 /// Send `bytes` to `dest` (`target` the port path or the host) on a
-/// thread of its own; the status line tells the result on a later frame
-/// (see [`poll`]). `ctx` is asked to draw again when it is done.
+/// thread of its own, a port first set to `serial` when that asks for
+/// it; the status line tells the result on a later frame (see [`poll`]).
+/// `ctx` is asked to draw again when it is done.
 #[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
-pub fn start(dest: Destination, target: String, bytes: Vec<u8>, ctx: Option<egui::Context>) {
+pub fn start(
+    dest: Destination,
+    target: String,
+    bytes: Vec<u8>,
+    serial: Option<SerialSettings>,
+    ctx: Option<egui::Context>,
+) {
     std::thread::spawn(move || {
-        let msg = send(dest, &target, &bytes);
+        let msg = send(dest, &target, &bytes, serial.as_ref());
         if let Ok(mut f) = FINISHED.lock() {
             f.push(msg);
         }
@@ -137,12 +564,19 @@ pub fn start(dest: Destination, target: String, bytes: Vec<u8>, ctx: Option<egui
     });
 }
 
-/// Send `bytes` to `dest` now and say how it went.
+/// Send `bytes` to `dest` now, a port first set to `serial` when that
+/// asks for it, and say how it went.
 #[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
-pub fn send(dest: Destination, target: &str, bytes: &[u8]) -> String {
+pub fn send(
+    dest: Destination,
+    target: &str,
+    bytes: &[u8],
+    serial: Option<&SerialSettings>,
+) -> String {
     let result = match dest {
-        Destination::Port => crate::files::write_device(target, bytes),
+        Destination::Port => write_port(target, bytes, serial),
         Destination::Network => send_network(target, bytes),
+        Destination::Printer => write_printer(target, bytes),
         Destination::File => Ok(()),
     };
     match result {
@@ -254,6 +688,8 @@ pub fn send_gcode(dest: Destination, target: &str, gcode: &str) -> String {
             let _ = s.shutdown(std::net::Shutdown::Both);
             sent
         }),
+        // Laser programs are not printed.
+        Destination::Printer => Err(std::io::ErrorKind::Unsupported.into()),
         Destination::File => Ok(0),
     };
     match result {
@@ -300,7 +736,13 @@ pub fn start_gcode(_dest: Destination, _target: String, _gcode: String, _ctx: Op
 
 /// Where sending is not possible: say so.
 #[cfg(any(target_arch = "wasm32", target_os = "android"))]
-pub fn start(_dest: Destination, _target: String, _bytes: Vec<u8>, _ctx: Option<egui::Context>) {
+pub fn start(
+    _dest: Destination,
+    _target: String,
+    _bytes: Vec<u8>,
+    _serial: Option<SerialSettings>,
+    _ctx: Option<egui::Context>,
+) {
     if let Ok(mut f) = FINISHED.lock() {
         f.push(crate::i18n::tr("tracecut.send_unavailable"));
     }
@@ -402,6 +844,288 @@ mod tests {
     }
 
     #[test]
+    fn the_plotter_offers_a_printer_and_the_laser_does_not() {
+        assert!(Destination::PLOTTER.contains(&Destination::Printer));
+        assert!(!Destination::ALL.contains(&Destination::Printer));
+        for d in Destination::ALL {
+            assert!(Destination::PLOTTER.contains(&d));
+        }
+        let s = crate::tracecut_cut::PlotterSettings {
+            destination: Destination::Printer,
+            printer: "  Cutter  ".to_string(),
+            ..Default::default()
+        };
+        let expected = if CAN_SEND { "Cutter" } else { "" };
+        assert_eq!(s.target(), expected);
+    }
+
+    #[cfg(all(unix, not(any(target_arch = "wasm32", target_os = "android"))))]
+    #[test]
+    fn a_printer_job_is_queued_raw_with_lp() {
+        let c = lp_command("Vinyl Cutter");
+        assert_eq!(c.get_program(), "lp");
+        let args: Vec<_> = c.get_args().map(|a| a.to_string_lossy().into_owned()).collect();
+        assert_eq!(args, ["-d", "Vinyl Cutter", "-o", "raw", "-t", "TraceCut"]);
+    }
+
+    #[cfg(all(unix, not(any(target_arch = "wasm32", target_os = "android"))))]
+    #[test]
+    fn raw_data_reaches_the_queue_unchanged_and_a_refusal_is_the_error() {
+        let dir = std::env::temp_dir().join(format!(
+            "tracedraw-tracecut-printer-{}",
+            crate::recovery::new_id()
+        ));
+        std::fs::create_dir_all(&dir).expect("dir");
+        let got = dir.join("queued");
+        let mut c = std::process::Command::new("sh");
+        c.arg("-c").arg("cat > \"$0\"").arg(&got);
+        write_raw(c, b"IN;PU0,0;\nPD10,10;\n").expect("queued");
+        assert_eq!(std::fs::read(&got).expect("read"), b"IN;PU0,0;\nPD10,10;\n");
+
+        let mut c = std::process::Command::new("sh");
+        c.arg("-c").arg("cat > /dev/null; echo 'unknown printer' >&2; exit 1");
+        let e = write_raw(c, b"IN;").expect_err("refused");
+        assert_eq!(e.to_string(), "unknown printer");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_printer_windows_does_not_have_fails_before_sending() {
+        assert!(write_printer("TraceDraw test: no such printer", b"IN;").is_err());
+    }
+
+    #[test]
+    fn plotter_settings_saved_before_the_line_settings_load_with_them_off() {
+        let s: crate::tracecut_cut::PlotterSettings =
+            serde_json::from_str(r#"{"port":"COM3"}"#).expect("load");
+        assert_eq!(s.port, "COM3");
+        assert_eq!(s.serial, SerialSettings::default());
+        assert!(!s.serial.configure);
+    }
+
+    #[test]
+    fn line_settings_out_of_range_are_replaced() {
+        let s = SerialSettings {
+            baud: 12345,
+            data_bits: 5,
+            stop_bits: 3,
+            ..SerialSettings::default()
+        }
+        .checked();
+        assert_eq!((s.baud, s.data_bits, s.stop_bits), (9600, 8, 1));
+        let s = SerialSettings {
+            baud: 38400,
+            data_bits: 7,
+            stop_bits: 2,
+            ..SerialSettings::default()
+        }
+        .checked();
+        assert_eq!((s.baud, s.data_bits, s.stop_bits), (38400, 7, 2));
+        let dtr = SerialSettings {
+            flow: FlowControl::DtrDsr,
+            ..SerialSettings::default()
+        }
+        .checked();
+        let expected = if cfg!(windows) {
+            FlowControl::DtrDsr
+        } else {
+            FlowControl::None
+        };
+        assert_eq!(dtr.flow, expected);
+    }
+
+    #[test]
+    fn windows_line_flags_for_each_flow_control() {
+        let bits = |f: u32, shift: u32| (f >> shift) & 3;
+        // RTS/CTS: binary, waits for CTS, RTS run by the handshake, DTR on.
+        let f = comm_flags(Parity::None, FlowControl::RtsCts);
+        assert_eq!(f & 1, 1);
+        assert_ne!(f & (1 << 2), 0);
+        assert_eq!(bits(f, 12), 2);
+        assert_eq!(bits(f, 4), 1);
+        assert_eq!(f & (3 << 8), 0);
+        assert_eq!(f & (1 << 1), 0);
+        // XON/XOFF both ways, with the parity check.
+        let f = comm_flags(Parity::Even, FlowControl::XonXoff);
+        assert_ne!(f & (1 << 1), 0);
+        assert_eq!(f & (3 << 8), 3 << 8);
+        assert_eq!(f & (3 << 2), 0);
+        // DTR/DSR: waits for DSR, DTR run by the handshake, RTS on.
+        let f = comm_flags(Parity::None, FlowControl::DtrDsr);
+        assert_ne!(f & (1 << 3), 0);
+        assert_eq!(bits(f, 4), 2);
+        assert_eq!(bits(f, 12), 1);
+        // None: both lines simply on.
+        assert_eq!(comm_flags(Parity::None, FlowControl::None), 1 | 1 << 4 | 1 << 12);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_plain_file_refuses_line_settings_before_anything_is_written() {
+        let dir = std::env::temp_dir().join(format!(
+            "tracedraw-tracecut-line-{}",
+            crate::recovery::new_id()
+        ));
+        std::fs::create_dir_all(&dir).expect("dir");
+        let dev = dir.join("tty");
+        std::fs::write(&dev, b"").expect("device");
+        let path = dev.to_string_lossy().to_string();
+        let on = SerialSettings {
+            configure: true,
+            ..SerialSettings::default()
+        };
+        assert!(write_port(&path, b"IN;", Some(&on)).is_err());
+        assert_eq!(std::fs::read(&dev).expect("read"), b"");
+        // Off, the bytes go out to the port as it is.
+        write_port(&path, b"IN;", Some(&SerialSettings::default())).expect("write");
+        assert_eq!(std::fs::read(&dev).expect("read"), b"IN;");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A pseudo-terminal: its master end and the path of its port end.
+    #[cfg(target_os = "linux")]
+    fn pty() -> (std::fs::File, String) {
+        use std::os::unix::io::FromRawFd as _;
+        // SAFETY: plain libc calls on a new descriptor this test owns;
+        // `name` is a buffer of the length given.
+        unsafe {
+            let m = libc::posix_openpt(libc::O_RDWR | libc::O_NOCTTY);
+            assert!(m >= 0, "posix_openpt");
+            assert_eq!(libc::grantpt(m), 0);
+            assert_eq!(libc::unlockpt(m), 0);
+            let mut name = [0 as libc::c_char; 128];
+            assert_eq!(libc::ptsname_r(m, name.as_mut_ptr(), name.len()), 0);
+            let path = std::ffi::CStr::from_ptr(name.as_ptr())
+                .to_string_lossy()
+                .into_owned();
+            (std::fs::File::from_raw_fd(m), path)
+        }
+    }
+
+    /// The line settings a port has now.
+    #[cfg(target_os = "linux")]
+    fn line_of(port: &std::fs::File) -> libc::termios {
+        use std::os::unix::io::AsRawFd as _;
+        // SAFETY: a zeroed termios filled in by tcgetattr; `port` owns
+        // its live descriptor.
+        let mut t: libc::termios = unsafe { std::mem::zeroed() };
+        assert_eq!(unsafe { libc::tcgetattr(port.as_raw_fd(), &mut t) }, 0);
+        t
+    }
+
+    #[cfg(all(unix, not(any(target_arch = "wasm32", target_os = "android"))))]
+    #[test]
+    fn termios_flags_for_each_line_setting() {
+        // SAFETY: an all-zero termios is a valid value of this C struct.
+        let mut t: libc::termios = unsafe { std::mem::zeroed() };
+        t.c_iflag = libc::IXANY;
+        set_line(
+            &mut t,
+            &SerialSettings {
+                configure: true,
+                baud: 38400,
+                parity: Parity::Even,
+                data_bits: 7,
+                stop_bits: 2,
+                flow: FlowControl::RtsCts,
+            },
+        );
+        assert_eq!(t.c_cflag & libc::CSIZE, libc::CS7);
+        assert_eq!(t.c_cflag & (libc::PARENB | libc::PARODD), libc::PARENB);
+        assert_ne!(t.c_cflag & libc::CSTOPB, 0);
+        assert_ne!(t.c_cflag & libc::CRTSCTS, 0);
+        assert_eq!(t.c_cflag & (libc::CLOCAL | libc::CREAD), libc::CLOCAL | libc::CREAD);
+        assert_eq!(t.c_iflag & (libc::IXON | libc::IXOFF | libc::IXANY), 0);
+
+        set_line(
+            &mut t,
+            &SerialSettings {
+                configure: true,
+                baud: 9600,
+                parity: Parity::Odd,
+                data_bits: 8,
+                stop_bits: 1,
+                flow: FlowControl::XonXoff,
+            },
+        );
+        assert_eq!(t.c_cflag & libc::CSIZE, libc::CS8);
+        assert_eq!(t.c_cflag & (libc::PARENB | libc::PARODD), libc::PARENB | libc::PARODD);
+        assert_eq!(t.c_cflag & libc::CSTOPB, 0);
+        assert_eq!(t.c_cflag & libc::CRTSCTS, 0);
+        assert_eq!(t.c_iflag & (libc::IXON | libc::IXOFF), libc::IXON | libc::IXOFF);
+
+        set_line(&mut t, &SerialSettings::default());
+        assert_eq!(t.c_cflag & libc::CSIZE, libc::CS8);
+        assert_eq!(t.c_cflag & libc::PARENB, 0);
+        assert_eq!(t.c_iflag & (libc::IXON | libc::IXOFF), 0);
+    }
+
+    /// A port set through the system: the pseudo-terminal keeps the speed,
+    /// the stop bits and the flow control (it always reads 8 data bits and
+    /// no parity, so those are checked by the test above).
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_port_gets_its_speed_parity_and_flow_control() {
+        let (_master, path) = pty();
+        let port = crate::files::open_device(&path).expect("open");
+        let s = SerialSettings {
+            configure: true,
+            baud: 38400,
+            parity: Parity::Even,
+            data_bits: 7,
+            stop_bits: 2,
+            flow: FlowControl::RtsCts,
+        };
+        configure_port(&port, &s).expect("configure");
+        let t = line_of(&port);
+        // SAFETY: `t` is a termios read from the port.
+        assert_eq!(unsafe { libc::cfgetospeed(&t) }, libc::B38400);
+        assert_ne!(t.c_cflag & libc::CSTOPB, 0);
+        assert_ne!(t.c_cflag & libc::CRTSCTS, 0);
+        assert_eq!(t.c_iflag & (libc::IXON | libc::IXOFF), 0);
+
+        let s = SerialSettings {
+            baud: 9600,
+            parity: Parity::Odd,
+            data_bits: 8,
+            stop_bits: 1,
+            flow: FlowControl::XonXoff,
+            ..s
+        };
+        configure_port(&port, &s).expect("configure");
+        let t = line_of(&port);
+        // SAFETY: `t` is a termios read from the port.
+        assert_eq!(unsafe { libc::cfgetospeed(&t) }, libc::B9600);
+        assert_eq!(t.c_cflag & libc::CSTOPB, 0);
+        assert_eq!(t.c_cflag & libc::CRTSCTS, 0);
+        assert_eq!(t.c_iflag & (libc::IXON | libc::IXOFF), libc::IXON | libc::IXOFF);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_job_reaches_a_port_set_raw_unchanged() {
+        use std::io::Read as _;
+        let (mut master, path) = pty();
+        let s = SerialSettings {
+            configure: true,
+            flow: FlowControl::None,
+            ..SerialSettings::default()
+        };
+        write_port(&path, b"IN;PU0,0;\nPD10,10;\n", Some(&s)).expect("send");
+        let mut got = Vec::new();
+        let mut buf = [0u8; 64];
+        while got.len() < 20 {
+            match master.read(&mut buf) {
+                Ok(0) | Err(_) => break,
+                Ok(n) => got.extend_from_slice(&buf[..n]),
+            }
+        }
+        // Raw: no carriage returns added to the line ends.
+        assert_eq!(got, b"IN;PU0,0;\nPD10,10;\n");
+    }
+
+    #[test]
     fn a_job_reaches_a_port_path_and_a_missing_one_fails() {
         let dir = std::env::temp_dir().join(format!(
             "tracedraw-tracecut-port-{}",
@@ -422,7 +1146,7 @@ mod tests {
     #[test]
     fn a_send_says_how_it_went() {
         // Nothing listens on port 1.
-        let failed = send(Destination::Network, "127.0.0.1:1", b"IN;");
+        let failed = send(Destination::Network, "127.0.0.1:1", b"IN;", None);
         assert!(failed.contains("127.0.0.1:1"), "{failed}");
         let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("listen");
         let to = format!("127.0.0.1:{}", listener.local_addr().expect("addr").port());
@@ -433,7 +1157,7 @@ mod tests {
             s.read_to_end(&mut buf).expect("read");
             buf
         });
-        let ok = send(Destination::Network, &to, b"IN;");
+        let ok = send(Destination::Network, &to, b"IN;", None);
         assert_eq!(got.join().expect("join"), b"IN;");
         assert_ne!(ok, failed);
         assert!(ok.contains('3'), "{ok}");

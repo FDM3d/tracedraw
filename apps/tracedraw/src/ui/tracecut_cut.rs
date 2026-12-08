@@ -6,7 +6,9 @@ use crate::ui::btn_icons::IconUi;
 use crate::app::Units;
 use crate::i18n::tr;
 use crate::tracecut::{ToolId, TraceCutState};
-use crate::tracecut_send::{Destination, CAN_SEND};
+use crate::tracecut_send::{
+    Destination, FlowControl, Parity, SerialSettings, BAUD_RATES, CAN_SEND,
+};
 use crate::ui::tips::RichTip;
 use crate::ui::tracecut::{length, row};
 use egui::Ui;
@@ -28,6 +30,10 @@ pub enum Action {
     LaserTest,
     /// Laser Output: save the laser lines as a clean DXF.
     LaserDxf,
+    /// Plotter Output: select the objects with this problem.
+    CheckSelect(crate::tracecut_cut::Problem),
+    /// Plotter Output: fix this problem in the selection.
+    CheckFix(crate::tracecut_cut::Problem),
 }
 
 /// A plain number field.
@@ -562,7 +568,7 @@ fn destination_rows(
                 .rich_tip(crate::ui::tips::keyed("tracecut.host"));
             });
         }
-        Destination::File => {}
+        Destination::File | Destination::Printer => {}
     }
 }
 
@@ -810,6 +816,8 @@ fn laser_settings(ui: &mut Ui, units: Units, st: &mut TraceCutState) -> Option<A
 /// Plotter Output: the machine and its knife, the order, where the job
 /// goes, and the test cut.
 fn plotter(ui: &mut Ui, units: Units, st: &mut TraceCutState) -> Option<Action> {
+    let colors = st.cut_colors.clone();
+    let problems = st.cut_problems.clone();
     let s = &mut st.settings.plotter;
     let mut action = None;
     // The machine sets the commands; a profile with commands of its own
@@ -896,19 +904,31 @@ fn plotter(ui: &mut Ui, units: Units, st: &mut TraceCutState) -> Option<Action> 
             check(ui, &mut s.inner_first, "tracecut.inner_first");
         }
     });
+    row(ui, "", |ui| check(ui, &mut s.by_color, "tracecut.by_color"));
+    if s.by_color {
+        color_rows(ui, s, &colors);
+    }
+    row(ui, "", |ui| check(ui, &mut s.check, "tracecut.check"));
+    if s.check {
+        if let Some(a) = check_rows(ui, units, s, &problems) {
+            action = Some(a);
+        }
+    }
     if CAN_SEND {
         row(ui, &tr("tracecut.destination"), |ui| {
-            for d in Destination::ALL {
+            for d in Destination::PLOTTER {
                 ui.radio_value(&mut s.destination, d, tr(d.key()))
                     .rich_tip(crate::ui::tips::keyed(d.key()));
             }
         });
         match s.destination {
+            Destination::Printer => printer_row(ui, &mut s.printer),
             Destination::Port => {
                 row(ui, &tr("tracecut.port"), |ui| {
                     ui.add_sized([200.0, 22.0], egui::TextEdit::singleline(&mut s.port))
                         .rich_tip(crate::ui::tips::keyed("tracecut.port"));
                 });
+                serial_rows(ui, &mut s.serial);
             }
             Destination::Network => {
                 row(ui, &tr("tracecut.host"), |ui| {
@@ -939,6 +959,172 @@ fn plotter(ui: &mut Ui, units: Units, st: &mut TraceCutState) -> Option<Action> 
         }
     });
     action
+}
+
+/// Cutting colour by colour: the shared registration marks and the
+/// colour cut now, picked from the selection's colours (a swatch and its
+/// place each; the tip says how many objects it has).
+fn color_rows(ui: &mut Ui, s: &mut crate::tracecut_cut::PlotterSettings, colors: &[([u8; 3], usize)]) {
+    row(ui, "", |ui| check(ui, &mut s.color_marks, "tracecut.color_marks"));
+    if colors.is_empty() {
+        row(ui, "", |ui| {
+            ui.label(egui::RichText::new(tr("tracecut.no_colors")).weak())
+        });
+        return;
+    }
+    if s.color >= colors.len() {
+        s.color = 0;
+    }
+    row(ui, &tr("tracecut.color_now"), |ui| {
+        ui.horizontal_wrapped(|ui| {
+            for (i, (c, n)) in colors.iter().enumerate() {
+                let (r, _) = ui.allocate_exact_size(egui::vec2(14.0, 14.0), egui::Sense::hover());
+                ui.painter()
+                    .rect_filled(r, 2.0, egui::Color32::from_rgb(c[0], c[1], c[2]));
+                ui.painter().rect_stroke(
+                    r,
+                    2.0,
+                    egui::Stroke::new(1.0, ui.visuals().widgets.noninteractive.fg_stroke.color),
+                    egui::StrokeKind::Inside,
+                );
+                ui.selectable_value(&mut s.color, i, (i + 1).to_string())
+                    .on_hover_text(crate::i18n::trf(
+                        "tracecut.color_objects",
+                        &[("n", &n.to_string())],
+                    ));
+            }
+        });
+    });
+}
+
+/// The check before cutting: its limits, then a line for each problem
+/// found (how many objects) with Select and Fix.
+fn check_rows(
+    ui: &mut Ui,
+    units: Units,
+    s: &mut crate::tracecut_cut::PlotterSettings,
+    problems: &[(crate::tracecut_cut::Problem, usize)],
+) -> Option<Action> {
+    use crate::tracecut_cut::{MAX_NODES_RANGE, MIN_DETAIL_RANGE};
+    let mut action = None;
+    row(ui, &tr("tracecut.max_nodes"), |ui| {
+        let mut x = s.max_nodes as f64;
+        number(
+            ui,
+            &mut x,
+            (MAX_NODES_RANGE.0 as f64, MAX_NODES_RANGE.1 as f64),
+            0,
+            "tracecut.max_nodes",
+        );
+        s.max_nodes = x.round() as usize;
+    });
+    row(ui, &tr("tracecut.min_detail"), |ui| {
+        length(ui, units, &mut s.min_detail, MIN_DETAIL_RANGE, "tracecut.min_detail")
+    });
+    if problems.is_empty() {
+        row(ui, "", |ui| {
+            ui.label(egui::RichText::new(tr("tracecut.check_ok")).weak())
+        });
+    }
+    for (problem, n) in problems {
+        let key = problem.key();
+        row(ui, "", |ui| {
+            ui.label(crate::i18n::trf(key, &[("n", &n.to_string())]))
+                .on_hover_text(tr(&format!("{key}_desc")));
+            if ui
+                .ibutton("tracecut.check_select")
+                .on_hover_text(tr("tracecut.check_select_desc"))
+                .clicked()
+            {
+                action = Some(Action::CheckSelect(*problem));
+            }
+            // The wand of the other Fix buttons.
+            if ui
+                .add(crate::ui::btn_icons::Ib::with_text("convert.fix", tr("tracecut.check_fix")))
+                .on_hover_text(tr(&format!("{key}_fix")))
+                .clicked()
+            {
+                action = Some(Action::CheckFix(*problem));
+            }
+        });
+    }
+    action
+}
+
+/// The printer a plotter job goes to, picked from the system's printers
+/// (looked up once, in the background).
+fn printer_row(ui: &mut Ui, printer: &mut String) {
+    let names = crate::tracecut_send::printer_names(Some(ui.ctx()));
+    let shown = if printer.is_empty() {
+        tr("tracecut.printer_none")
+    } else {
+        printer.clone()
+    };
+    row(ui, &tr("tracecut.printer"), |ui| {
+        crate::ui::keynav::ComboBox::from_id_salt(("tracecut", "printer"))
+            .selected_text(shown)
+            .width(200.0)
+            .show_ui(ui, |ui| match &names {
+                None => {
+                    ui.label(tr("tracecut.printers_looking"));
+                }
+                Some(list) if list.is_empty() => {
+                    ui.label(tr("tracecut.printers_none"));
+                }
+                Some(list) => {
+                    for name in list {
+                        ui.selectable_value(printer, name.clone(), name.as_str());
+                    }
+                }
+            })
+            .response
+            .rich_tip(crate::ui::tips::keyed("tracecut.printer"));
+    });
+}
+
+/// A port's line settings: whether TraceDraw sets them, then the speed,
+/// data bits, parity, stop bits and flow control.
+fn serial_rows(ui: &mut Ui, s: &mut SerialSettings) {
+    row(ui, "", |ui| check(ui, &mut s.configure, "tracecut.serial_configure"));
+    if !s.configure {
+        return;
+    }
+    let bauds: Vec<(u32, String)> = BAUD_RATES.iter().map(|b| (*b, b.to_string())).collect();
+    row(ui, &tr("tracecut.baud"), |ui| {
+        crate::ui::keynav::ComboBox::from_id_salt(("tracecut", "baud"))
+            .selected_text(s.baud.to_string())
+            .width(200.0)
+            .show_ui(ui, |ui| {
+                for (b, name) in &bauds {
+                    ui.selectable_value(&mut s.baud, *b, name.as_str());
+                }
+            })
+            .response
+            .rich_tip(crate::ui::tips::keyed("tracecut.baud"));
+    });
+    row(ui, &tr("tracecut.data_bits"), |ui| {
+        for bits in [7u8, 8] {
+            ui.radio_value(&mut s.data_bits, bits, bits.to_string())
+                .rich_tip(crate::ui::tips::keyed("tracecut.data_bits"));
+        }
+    });
+    row(ui, &tr("tracecut.parity"), |ui| {
+        for p in Parity::ALL {
+            ui.radio_value(&mut s.parity, p, tr(p.key()))
+                .rich_tip(crate::ui::tips::keyed("tracecut.parity"));
+        }
+    });
+    row(ui, &tr("tracecut.stop_bits"), |ui| {
+        for bits in [1u8, 2] {
+            ui.radio_value(&mut s.stop_bits, bits, bits.to_string())
+                .rich_tip(crate::ui::tips::keyed("tracecut.stop_bits"));
+        }
+    });
+    let flows: Vec<(FlowControl, &str)> =
+        FlowControl::offered().iter().map(|f| (*f, f.key())).collect();
+    row(ui, &tr("tracecut.flow"), |ui| {
+        choice(ui, "flow", &mut s.flow, &flows, "tracecut.flow")
+    });
 }
 
 /// The i18n key of a built-in machine's name.
